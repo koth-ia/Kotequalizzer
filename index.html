@@ -70,7 +70,7 @@ nav a[aria-current=page] .dot{background:#fff}
 .now .row{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-top:1px solid var(--sep);font-size:14px}
 .now .ur{display:flex;gap:6px;margin-top:8px}
 .now .ur button{flex:1;min-height:32px;padding:4px 8px;font-size:13px}
-main{padding:32px clamp(18px,4vw,48px) 64px;max-width:1040px;width:100%}
+main{padding:32px clamp(18px,4vw,56px) 64px;max-width:1480px;width:100%;justify-self:center}
 .pt{margin-bottom:22px}
 .pt h1{font-size:clamp(30px,3.4vw,38px);font-weight:800;letter-spacing:-.025em}
 .pt p{margin-top:6px;color:var(--mut);font-size:16px}
@@ -131,7 +131,7 @@ section[data-tab][hidden]{display:none}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 16px;scrollbar-width:none}
 .chip{flex:none;border-radius:999px;padding:8px 16px;min-height:36px;background:var(--grp);font-weight:500}
 .chip.act{background:var(--ink);color:var(--bg)}
-.display{position:relative;height:clamp(260px,44vh,420px);background:#000;border-radius:22px;overflow:hidden;touch-action:none;outline:none;border:1px solid rgba(255,255,255,.06)}
+.display{position:relative;height:clamp(260px,48vh,640px);background:#000;border-radius:22px;overflow:hidden;touch-action:none;outline:none;border:1px solid rgba(255,255,255,.06)}
 .display:focus-visible{box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 60%,transparent)}
 #g{width:100%;height:100%;display:block}
 #g .gl{stroke:#1d1d22}
@@ -205,7 +205,7 @@ td.n i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:
 .focus input[type=range]{accent-color:#ff375f}
 .focus .kbd{font-size:13px;color:#8e8e98}
 kbd{font:600 12px Figtree,sans-serif;background:rgba(255,255,255,.12);border-radius:5px;padding:2px 6px}
-.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,180px),1fr));gap:10px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:10px}
 .tile{all:unset;box-sizing:border-box;cursor:pointer;background:var(--grp);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:6px;position:relative;outline-offset:2px}
 .tile:focus-visible{outline:3px solid color-mix(in srgb,var(--ac) 55%,transparent)}
 .tile:active{transform:scale(.985)}
