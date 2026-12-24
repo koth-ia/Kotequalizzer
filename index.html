@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kotequalizzer</title>
+<meta name="claude:search" content="Kotequalizzer é um aplicativo de desktop para Windows que controla o Equalizer APO, feito para jogos como Counter-Strike 2. Mostra a saída de som em uso e guarda um preset por dispositivo, trocando sozinho entre fone e alto-falantes. Tem barra lateral no estilo dos Ajustes do macOS, uma tela preta com a curva do equalizador em cores de espectro, inspetor de bandas, presets com miniaturas da curva, camada de foco em passos, treino de direção em radar, gerador de configuração de áudio do CS2, testes de som e conexão com o Windows. Visual limpo em cinzas da Apple com destaques azuis.">
+<script type="application/json" id="claude-artifacts-manifest">{"permissions": ["full-access", "shortcuts", "notifications", "menu-bar"]}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f2f2f7,#000);--side:light-dark(#e9e9ee,#1c1c1e);--grp:light-dark(#fff,#1c1c1e);--grp2:light-dark(#f2f2f7,#2c2c2e);--ink:light-dark(#1d1d1f,#f5f5f7);--mut:light-dark(#6e6e73,#98989d);--sep:light-dark(#dcdce0,#38383a);--fill:light-dark(rgba(120,120,128,.12),rgba(120,120,128,.26));--ac:light-dark(#007aff,#0a84ff);--ok:light-dark(#34c759,#30d158);--warn:light-dark(#ff9500,#ff9f0a);--red:light-dark(#ff3b30,#ff453a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.5 Figtree,"Segoe UI",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{margin:0;line-height:1.1}
+p{margin:0}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:10px;padding:9px 16px;min-height:38px;font-weight:600;background:var(--fill);color:var(--ink)}
+button:hover{filter:brightness(.97)}
+button:active{transform:scale(.98)}
+button.pri{background:var(--ac);color:#fff}
+button.plain{background:none;color:var(--ac);padding-inline:8px}
+button:disabled{opacity:.35;cursor:default;transform:none}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--ac) 55%,transparent);outline-offset:2px}
+input[type=number],input[type=text],select,textarea{background:var(--grp2);border:0;border-radius:8px;padding:8px 10px;font-size:16px}
+input[type=range]{accent-color:var(--ac);width:100%}
+code{font:13px ui-monospace,Consolas,monospace;overflow-wrap:anywhere;background:var(--fill);padding:1px 5px;border-radius:5px}
+a{color:var(--ac)}
+.mut{color:var(--mut)}
+.num{font-variant-numeric:tabular-nums}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.msg{font-size:14px;color:var(--warn);min-height:1.4em;margin-top:8px}
+.sw{display:inline-flex;align-items:center;gap:10px;cursor:pointer;user-select:none}
+.sw input{appearance:none;width:42px;height:26px;border-radius:13px;background:var(--fill);position:relative;margin:0;cursor:pointer;flex:none;transition:background .2s}
+.sw input::after{content:"";position:absolute;top:2px;left:2px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.25);transition:left .2s}
+.sw input:checked{background:var(--ac)}.sw input:checked::after{left:18px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="specMini" gradientUnits="userSpaceOnUse" x1="0" x2="120" y1="0" y2="0"><stop offset="0" stop-color="#ff9f0a"/><stop offset=".333" stop-color="#ff375f"/><stop offset=".667" stop-color="#5e5ce6"/><stop offset="1" stop-color="#64d2ff"/></linearGradient>
+</defs></svg>
+
+<style>
+.app{display:grid;grid-template-columns:256px minmax(0,1fr);min-height:100%;background:linear-gradient(90deg,var(--side) 255px,var(--sep) 255px 256px,var(--bg) 256px)}
+.side{background:var(--side);padding:20px 14px;display:flex;flex-direction:column;gap:18px;position:sticky;top:0;height:100vh;overflow:auto;border-right:1px solid var(--sep)}
+.ident{display:flex;gap:12px;align-items:center;padding:0 6px}
+.ident img{width:42px;height:42px;border-radius:11px;flex:none}
+.ident strong{display:block;font-size:17px;font-weight:700;letter-spacing:-.01em}
+.st{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--mut)}
+.st i{width:8px;height:8px;border-radius:50%;background:var(--mut)}
+.st.on i{background:var(--ok)}.st.warn i{background:var(--warn)}
+nav{display:flex;flex-direction:column;gap:2px}
+nav a{display:flex;align-items:center;gap:11px;padding:7px 8px;border-radius:9px;text-decoration:none;color:var(--ink);font-weight:500;position:relative}
+nav a:hover{background:var(--fill)}
+nav a[aria-current=page]{background:var(--ac);color:#fff}
+.ic{width:28px;height:28px;border-radius:7px;background:var(--c);display:grid;place-items:center;flex:none}
+.ic svg{width:17px;height:17px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav .dot{margin-left:auto;width:8px;height:8px;border-radius:50%;background:var(--warn)}
+nav a[aria-current=page] .dot{background:#fff}
+.now{margin-top:auto;background:var(--grp);border-radius:14px;padding:14px}
+.now .cap{font-size:12px;color:var(--mut)}
+.now strong{display:block;font-size:17px;font-weight:700;margin:1px 0 6px}
+.now svg.mini{width:100%;height:44px;display:block;margin-bottom:8px}
+.now .dv{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--mut);margin:-2px 0 8px}.now .dv svg{width:14px;height:14px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.now .dv span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ic2{width:30px;height:30px;border-radius:8px;background:var(--fill);display:grid;place-items:center;flex:none}.ic2 svg{width:17px;height:17px;fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tag{font-size:11px;font-weight:700;color:#fff;background:var(--ac);border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:1px}
+.now .row{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-top:1px solid var(--sep);font-size:14px}
+.now .ur{display:flex;gap:6px;margin-top:8px}
+.now .ur button{flex:1;min-height:32px;padding:4px 8px;font-size:13px}
+main{padding:32px clamp(18px,4vw,48px) 64px;max-width:1040px;width:100%}
+.pt{margin-bottom:22px}
+.pt h1{font-size:clamp(30px,3.4vw,38px);font-weight:800;letter-spacing:-.025em}
+.pt p{margin-top:6px;color:var(--mut);font-size:16px}
+#inst{display:none;align-items:center;gap:14px;flex-wrap:wrap;padding:14px 16px;border-radius:14px;background:var(--grp);margin-bottom:24px}
+#inst p{flex:1 1 260px}
+section[data-tab][hidden]{display:none}
+.grp{background:var(--grp);border-radius:14px;overflow:hidden}
+.gh{font-size:13px;color:var(--mut);margin:26px 4px 8px;font-weight:500}
+.gh:first-child{margin-top:0}
+.gr{display:flex;align-items:center;gap:14px;padding:12px 16px;min-height:52px}
+.gr+.gr{border-top:1px solid var(--sep);margin-left:16px;padding-left:0}
+.gr .t{flex:1}
+.gr .t small{display:block;color:var(--mut);font-size:13px;margin-top:1px}
+.gr .v{font-weight:600;min-width:64px;text-align:right}
+.gr .t{min-width:9.5em}
+.gr input[type=range]{flex:1 1 140px;max-width:280px}
+.foot{font-size:13px;color:var(--mut);margin:8px 4px 0}
+@media(max-width:760px){
+  .app{grid-template-columns:minmax(0,1fr);background:var(--bg)}
+  .now svg.mini,.now .ur,.now .cap{display:none}
+  .now strong{margin:0 0 2px}
+  .now{padding:10px 14px}
+  .side{position:static;height:auto;border-right:0;padding:14px 16px 0;background:var(--bg)}
+  .now{margin-top:0}
+  nav{position:fixed;left:0;right:0;bottom:0;z-index:5;flex-direction:row;justify-content:space-around;background:color-mix(in srgb,var(--side) 88%,transparent);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:1px solid var(--sep);padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px))}
+  nav a{flex-direction:column;gap:3px;font-size:11px;padding:4px 2px;flex:1;text-align:center}
+  nav a[aria-current=page]{background:none;color:var(--ac)}
+  nav a .ic{width:26px;height:26px}
+  nav .dot{position:absolute;top:2px;right:24%}
+  main{padding-bottom:110px}
+}
+</style>
+<div class="app">
+<aside class="side">
+  <div class="ident"><img id="logo" alt=""><div><strong>Kotequalizzer</strong><span class="st" id="st"><i></i><span id="stT">Modo prévia</span></span></div></div>
+  <nav id="nav" aria-label="Seções">
+    <a href="#equalizar"><span class="ic" style="--c:#0a84ff"><svg viewBox="0 0 24 24"><path d="M5 4v16M12 4v16M19 4v16"/><circle cx="5" cy="14" r="2" fill="#fff"/><circle cx="12" cy="8" r="2" fill="#fff"/><circle cx="19" cy="15" r="2" fill="#fff"/></svg></span><span>Equalizar</span></a>
+    <a href="#jogo"><span class="ic" style="--c:#ff9f0a"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg></span><span>CS2</span></a>
+    <a href="#presets"><span class="ic" style="--c:#bf5af2"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 14c3-4 5 2 8-2s5 0 8-2"/></svg></span><span>Presets</span></a>
+    <a href="#som"><span class="ic" style="--c:#ff375f"><svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg></span><span>Som</span></a>
+    <a href="#teste"><span class="ic" style="--c:#30b0c7"><svg viewBox="0 0 24 24"><path d="M3 12h3l2-6 4 12 3-9 2 3h4"/></svg></span><span>Teste</span></a>
+    <a href="#conexao"><span class="ic" style="--c:#30d158"><svg viewBox="0 0 24 24"><path d="M9 7V3M15 7V3M7 7h10v4a5 5 0 0 1-10 0zM12 16v5"/></svg></span><span>Conexão</span><span class="dot" id="cdot" hidden></span></a>
+  </nav>
+  <div class="now">
+    <div class="cap">Preset atual</div>
+    <strong id="nowP">Plano</strong>
+    <div class="dv" id="nowDev" hidden></div>
+    <svg class="mini" id="nowC" viewBox="0 0 120 40" preserveAspectRatio="none" aria-hidden="true"></svg>
+    <label class="row sw" style="display:flex"><span>Equalizador</span><input type="checkbox" id="byp" checked></label>
+    <label class="row sw" style="display:flex"><span>Foco em passos</span><input type="checkbox" id="qFocus"></label>
+    <div class="ur"><button id="undo" title="Ctrl+Z">Desfazer</button><button id="redo" title="Ctrl+Y">Refazer</button></div>
+  </div>
+</aside>
+<main>
+  <div id="inst"><p>Para o som mudar no Windows, abra o Kotequalizzer como app no seu PC.</p><button class="pri" id="instB">Instalar como app</button></div>
+
+<style>
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 16px;scrollbar-width:none}
+.chip{flex:none;border-radius:999px;padding:8px 16px;min-height:36px;background:var(--grp);font-weight:500}
+.chip.act{background:var(--ink);color:var(--bg)}
+.display{position:relative;height:clamp(260px,44vh,420px);background:#000;border-radius:22px;overflow:hidden;touch-action:none;outline:none;border:1px solid rgba(255,255,255,.06)}
+.display:focus-visible{box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 60%,transparent)}
+#g{width:100%;height:100%;display:block}
+#g .gl{stroke:#1d1d22}
+#g .z{stroke:#3a3a42}
+#g .ax{fill:#8a8a94;font:500 11px Figtree,sans-serif}
+#g .zn{fill:#8e8e98;font:600 12px Figtree,sans-serif}
+#g .h{cursor:grab}
+#g .h text{fill:#000;font:700 10px Figtree,sans-serif;text-anchor:middle;pointer-events:none}
+#g .h.off{opacity:.35}
+.pk{position:absolute;left:52px;top:46px;text-align:left;color:#8e8e98;font-size:12px;pointer-events:none}
+.pk b{display:block;color:#f5f5f7;font-size:22px;font-weight:700;letter-spacing:-.02em}
+.pk em{font-style:normal;color:#ffd60a}
+.insp{display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr)) minmax(0,1.3fr) auto;gap:2px;margin-top:12px;background:var(--grp);border-radius:16px;padding:6px;align-items:stretch}
+.insp .f{padding:8px 12px;border-radius:12px;display:flex;flex-direction:column;justify-content:center;gap:2px}
+.insp label{font-size:12px;color:var(--mut)}
+.insp input[type=number]{background:none;padding:0;font-size:22px;font-weight:700;width:100%;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.insp select{background:none;padding:0;font-size:16px;font-weight:600}
+.insp .f.bandsel{flex-direction:row;align-items:center;gap:4px;white-space:nowrap}
+.insp .bandsel button{width:36px;min-height:36px;padding:0;border-radius:50%}
+.insp .bandsel strong{font-size:15px;min-width:76px;text-align:center}
+.insp .bandsel i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:0}
+.insp .acts{display:flex;align-items:center;gap:10px;padding:0 8px}
+@media(max-width:980px){.insp{grid-template-columns:repeat(3,minmax(0,1fr))}.insp .bandsel{grid-column:1/-1;justify-content:center}.insp .acts{grid-column:1/-1;justify-content:space-between;padding:8px 12px}}
+.hint{font-size:13px;color:var(--mut);margin:12px 4px 0;max-width:70ch}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th{font-weight:500;color:var(--mut);font-size:12px;text-align:left;padding:10px 8px 6px}
+td{padding:6px 8px;border-top:1px solid var(--sep)}
+tr.sel td{background:color-mix(in srgb,var(--ac) 10%,transparent)}
+td input[type=number]{width:86px;padding:6px 8px}
+td select{width:150px;padding:6px 8px}
+td.n{font-weight:700;cursor:pointer;width:44px}
+td.n i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+.x{background:none;color:var(--mut);min-height:30px;padding:2px 10px}
+.gtools{display:flex;align-items:center;gap:8px;margin:14px 0 10px}
+.gtools .gh{margin:0;flex:1}
+</style>
+<section data-tab="equalizar">
+  <header class="pt"><h1>Equalizar</h1><p>Escolha um ponto de partida e ajuste a curva no ouvido.</p></header>
+  <div class="chips" id="chips"></div>
+  <div class="display" id="gbox" tabindex="0" aria-label="Gráfico do equalizador. Setas movem a banda selecionada; colchetes mudam o Q; Tab troca de banda.">
+    <svg id="g"></svg>
+    <div class="pk" id="pk"></div>
+  </div>
+  <div class="insp" id="insp">
+    <div class="f bandsel"><button id="iPrev" aria-label="Banda anterior">‹</button><strong id="iName"></strong><button id="iNext" aria-label="Próxima banda">›</button></div>
+    <div class="f"><label for="iF">Frequência (Hz)</label><input type="number" id="iF" min="20" max="20000" step="1"></div>
+    <div class="f"><label for="iG">Ganho (dB)</label><input type="number" id="iG" min="-15" max="15" step="0.5"></div>
+    <div class="f"><label for="iQ">Largura (Q)</label><input type="number" id="iQ" min="0.1" max="10" step="0.05"></div>
+    <div class="f"><label for="iType">Tipo</label><select id="iType"></select></div>
+    <div class="acts"><label class="sw"><input type="checkbox" id="iOn" aria-label="Banda ativa"></label><button class="x" id="iDel">Remover</button></div>
+  </div>
+  <p class="hint">Arraste os pontos na tela. A roda do mouse muda a largura. Clique duplo cria uma banda. Com a tela selecionada, as setas movem a banda e Tab troca de banda.</p>
+  <div class="gtools"><span style="flex:1"></span><button id="addB">Adicionar banda</button><button id="flat">Zerar ganhos</button></div>
+  <div class="grp"><details id="allB"><summary>Ver todas as bandas em lista</summary><div class="tbl"><table>
+    <thead><tr><th>Banda</th><th>Ativa</th><th>Tipo</th><th>Freq. (Hz)</th><th>Ganho (dB)</th><th>Q</th><th></th></tr></thead>
+    <tbody id="tb"></tbody>
+  </table></div></details></div>
+</section>
+
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:16px;margin-bottom:8px;align-items:start}
+@media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr)}}
+.focus{border-radius:22px;padding:22px;background:#000;color:#f5f5f7;display:flex;flex-direction:column;gap:12px;position:relative;overflow:hidden}
+.focus h2{font-size:22px;font-weight:700}
+.focus p{color:#a1a1aa;font-size:14px}
+.focus .big{font-size:56px;font-weight:800;letter-spacing:-.04em;line-height:1;background:linear-gradient(90deg,#ff9f0a,#ff375f);-webkit-background-clip:text;background-clip:text;color:transparent}
+.focus.off .big{background:none;color:#48484f}
+.focus .top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.focus .sw input{background:#3a3a3c}.focus .sw input:checked{background:#ff375f}
+.focus input[type=range]{accent-color:#ff375f}
+.focus .kbd{font-size:13px;color:#8e8e98}
+kbd{font:600 12px Figtree,sans-serif;background:rgba(255,255,255,.12);border-radius:5px;padding:2px 6px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,180px),1fr));gap:10px}
+.tile{all:unset;box-sizing:border-box;cursor:pointer;background:var(--grp);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:6px;position:relative;outline-offset:2px}
+.tile:focus-visible{outline:3px solid color-mix(in srgb,var(--ac) 55%,transparent)}
+.tile:active{transform:scale(.985)}
+.tile svg.mini{width:100%;height:46px;display:block;background:var(--grp2);border-radius:10px;padding:4px 0}
+.tile strong{font-size:15px;font-weight:700}
+.tile small{color:var(--mut);font-size:13px;line-height:1.35}
+.tile.act{box-shadow:inset 0 0 0 2px var(--ac)}
+.tile .k b{color:var(--ac);font-weight:700;margin-right:6px}
+.tile .k{color:var(--mut);font-size:12px}
+.tw{position:relative;display:flex}.tw .tile{flex:1}
+.tw .del{position:absolute;top:8px;right:8px;background:var(--grp);color:var(--mut);min-height:26px;padding:2px 8px;font-size:12px;border-radius:8px}
+.cspre{display:flex;flex-direction:column;gap:10px}
+.cspre .tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:560px){.cspre .tiles{grid-template-columns:minmax(0,1fr)}}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:16px;align-items:start}
+.radar{background:#000;border-radius:22px;padding:16px;color:#f5f5f7}
+.radar svg{width:100%;height:auto;display:block}
+.seg{display:inline-flex;background:var(--fill);border-radius:10px;padding:2px;gap:2px}
+.seg button{background:none;min-height:36px;padding:4px 14px;border-radius:8px;font-weight:500}
+.seg button[aria-pressed=true]{background:var(--grp);box-shadow:0 1px 3px rgba(0,0,0,.12);font-weight:600}
+.radar .seg{background:#1c1c1e}.radar .seg button{color:#f5f5f7}.radar .seg button[aria-pressed=true]{background:#3a3a3c}
+.ans{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:12px}
+.ans.e3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.ans button{background:#1c1c1e;color:#f5f5f7;font-size:14px;padding:10px 4px}
+.ans button.ok{background:#30d158;color:#000}
+.ans button.no{background:#ff453a;color:#fff}
+.score{display:flex;gap:26px;flex-wrap:wrap;margin-top:14px}
+.score div{font-size:12px;color:#8e8e98}
+.score b{display:block;font-size:26px;color:#f5f5f7;font-weight:700;letter-spacing:-.02em}
+@keyframes rip{from{transform:scale(.3);opacity:.9}to{transform:scale(2.4);opacity:0}}
+.rip{transform-box:fill-box;transform-origin:center;animation:rip 1s ease-out forwards}
+.chk input{appearance:none;width:24px;height:24px;border-radius:50%;border:2px solid var(--sep);margin:0;flex:none;cursor:pointer;display:grid;place-items:center;transition:background .15s}
+.chk input:checked{background:var(--ac);border-color:var(--ac)}
+.chk input:checked::after{content:"";width:10px;height:6px;border:solid #fff;border-width:0 0 2.5px 2.5px;transform:rotate(-45deg) translate(1px,-1px)}
+.chk .gr{align-items:flex-start;cursor:pointer}
+.chk .done strong{color:var(--mut);text-decoration:line-through}
+pre{background:var(--grp2);border-radius:10px;padding:12px;font:12px/1.6 ui-monospace,Consolas,monospace;overflow:auto;max-height:240px;margin:0}
+details summary{cursor:pointer;color:var(--ac);font-weight:600;padding:12px 16px;list-style:none}
+details summary::-webkit-details-marker{display:none}
+details[open] summary{border-bottom:1px solid var(--sep)}
+details .in{padding:12px 16px}
+</style>
+<section data-tab="jogo" hidden>
+  <header class="pt"><h1>Counter-Strike 2</h1><p>Passos, posição e utilitário com clareza, do treino à partida.</p></header>
+  <div class="hero">
+    <div class="focus off" id="focusBox">
+      <div class="top"><h2>Foco em passos</h2><label class="sw"><input type="checkbox" id="focusSw" aria-label="Foco em passos"></label></div>
+      <div class="big num" id="focusV"></div>
+      <p>Uma camada por cima de qualquer preset. Realça a faixa dos passos e tira o grave de bomba, AWP e explosão. Ligue para segurar um bombsite ou num clutch.</p>
+      <input type="range" id="focusDb" min="1" max="8" step="0.5" aria-label="Intensidade do foco em passos">
+      <span class="kbd">No jogo: <kbd>Alt</kbd> <kbd>Shift</kbd> <kbd>F</kbd></span>
+    </div>
+    <div class="cspre">
+      <div class="tiles" id="csPresets"></div>
+      <div class="grp"><div class="gr"><div class="t">Perfil automático<small>Usa CS2 Passos quando o cs2.exe abre e volta ao padrão quando fecha.</small></div><button class="pri" id="csAuto">Ativar</button></div></div>
+      <div class="msg" id="csAutoM"></div>
+    </div>
+  </div>
+
+  <div class="two">
+    <div>
+      <h3 class="gh">Treino de direção</h3>
+      <div class="radar">
+        <svg id="arena" viewBox="0 0 400 226" aria-hidden="true"></svg>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:6px">
+          <div class="seg" id="lvl" role="group" aria-label="Dificuldade"><button data-l="3" aria-pressed="true">3 posições</button><button data-l="5" aria-pressed="false">5 posições</button></div>
+          <div class="btns"><button class="pri" id="trStart">Começar rodada</button><button id="trAgain" style="background:#1c1c1e;color:#f5f5f7" disabled>Ouvir de novo</button></div>
+        </div>
+        <div class="ans e3" id="ans"></div>
+        <div class="score num" id="score"></div>
+      </div>
+      <p class="foot">Dez passos por rodada, de um lado aleatório e a distâncias diferentes. Se você erra sempre o mesmo lado, ajuste o balanço em Som. O 3D completo do CS2 só existe no jogo; aqui o treino é de esquerda e direita.</p>
+    </div>
+    <div>
+      <h3 class="gh">Áudio dentro do CS2</h3>
+      <div class="grp">
+        <div class="gr"><div class="t">Isolamento E/D</div><input type="range" id="csLr" min="0" max="1" step="0.05" aria-label="Isolamento esquerda/direita"><span class="v num" id="csLrV"></span></div>
+        <div class="gr"><div class="t">Voz dos colegas</div><input type="range" id="csVoice" min="0" max="1" step="0.05" aria-label="Volume da voz"><span class="v num" id="csVoiceV"></span></div>
+        <label class="gr sw"><span class="t">Correção de perspectiva</span><input type="checkbox" id="csPersp"></label>
+        <label class="gr sw"><span class="t">Zerar músicas<small>O aviso dos 10 segundos continua.</small></span><input type="checkbox" id="csMusic"></label>
+        <label class="gr sw"><span class="t">Mutar fora da janela</span><input type="checkbox" id="csMute"></label>
+        <div class="gr"><div class="btns"><button class="pri" id="csWrite">Gravar na pasta do CS2</button><button id="csCopy">Copiar</button></div></div>
+        <details><summary>Ver o arquivo</summary><div class="in"><pre id="csCfg"></pre></div></details>
+      </div>
+      <div class="msg" id="csM"></div>
+      <p class="foot">Na Steam: botão direito no CS2, Propriedades, Opções de inicialização. Adicione <code>+exec kotequalizzer_audio</code>. No menu de áudio do jogo, deixe o Perfil de EQ em Natural para não somar dois equalizadores.</p>
+    </div>
+  </div>
+
+  <h3 class="gh">Antes da partida</h3>
+  <div class="grp chk" id="chk"></div>
+</section>
+
+<section data-tab="presets" hidden>
+  <header class="pt"><h1>Presets</h1><p>Os nove primeiros também respondem a <kbd style="background:var(--fill)">Alt</kbd> <kbd style="background:var(--fill)">Shift</kbd> + número.</p></header>
+  <div class="tiles" id="plist"></div>
+  <div class="grp" style="margin-top:12px"><div class="gr"><input type="text" id="pName" placeholder="Nome do preset, por exemplo Mirage" style="flex:1"><button class="pri" id="pSave">Salvar curva atual</button></div></div>
+
+  <div class="two" style="margin-top:8px">
+    <div>
+      <h3 class="gh">Perfis por jogo</h3>
+      <div class="grp">
+        <label class="gr sw"><span class="t">Trocar automaticamente<small>Com o app aberto ou minimizado.</small></span><input type="checkbox" id="autoOn"></label>
+        <div id="rules"></div>
+        <div class="gr"><span class="t">Sem jogo aberto</span><select id="autoDef"></select></div>
+        <div class="gr"><div class="btns"><button id="ruleAdd">Adicionar jogo</button><button id="runList">Ver programas abertos</button></div></div>
+      </div>
+      <div class="msg" id="autoM"></div>
+      <div class="chips" id="procs" style="flex-wrap:wrap"></div>
+    </div>
+    <div>
+      <h3 class="gh">Importar do AutoEQ</h3>
+      <div class="grp"><div class="in" style="padding:14px 16px">
+        <p class="mut" style="font-size:14px;margin-bottom:10px">Cole as linhas <code>Filter: ON PK Fc …</code> de um perfil de correção do seu fone.</p>
+        <textarea id="imp" rows="4" style="width:100%;font:13px ui-monospace,Consolas,monospace;resize:vertical" placeholder="Filter 1: ON LSC Fc 105 Hz Gain 4.5 dB Q 0.70"></textarea>
+        <div class="btns" style="margin-top:10px"><button id="impB">Importar bandas</button></div>
+      </div></div>
+      <div class="msg" id="impM"></div>
+      <h3 class="gh">Backup</h3>
+      <div class="grp"><div class="in" style="padding:14px 16px">
+        <textarea id="bk" rows="3" style="width:100%;font:13px ui-monospace,Consolas,monospace;resize:vertical" placeholder="Cole aqui um backup para restaurar"></textarea>
+        <div class="btns" style="margin-top:10px"><button id="bkCopy">Copiar backup</button><button id="bkLoad">Restaurar</button></div>
+      </div></div>
+      <div class="msg" id="bkM"></div>
+    </div>
+  </div>
+</section>
+
+<section data-tab="som" hidden>
+  <header class="pt"><h1>Som</h1><p>A saída de som em uso e os ajustes que valem por cima de qualquer preset.</p></header>
+  <h3 class="gh">Saída de som</h3>
+  <div class="grp">
+    <div class="gr"><span class="ic2" id="devIc"></span><div class="t"><strong id="devName">Saída de som</strong><small id="devSub"></small></div></div>
+  </div>
+  <div class="grp" style="margin-top:10px"><div id="devList"></div>
+    <label class="gr sw"><span class="t">Uma curva por dispositivo no Equalizer APO<small>A troca vale até com o app fechado. Se o som parar de mudar, desligue: aí a troca só acontece com o app aberto.</small></span><input type="checkbox" id="devSplit"></label>
+  </div>
+  <p class="foot">Quando você troca a saída no Windows, o Kotequalizzer carrega o preset daquele dispositivo. Um dispositivo novo começa no Plano. Para o som de um dispositivo mudar, ele precisa estar marcado no Configurator do Equalizer APO. <button class="plain" id="devCfg" style="min-height:0;padding:0">Abrir Configurator</button></p>
+  <h3 class="gh">Ajustes</h3>
+  <div class="grp">
+    <label class="gr sw"><span class="t">Pré-amp automático<small>Abaixa o volume o necessário para a curva não distorcer.</small></span><input type="checkbox" id="autoPre"></label>
+    <div class="gr"><div class="t">Pré-amp</div><input type="range" id="pre" min="-24" max="6" step="0.5" aria-label="Pré-amp"><span class="v num" id="preV"></span></div>
+  </div>
+  <div class="grp" style="margin-top:16px">
+    <div class="gr"><div class="t">Balanço<small>Abaixa um dos lados.</small></div><input type="range" id="bal" min="-12" max="12" step="0.5" aria-label="Balanço"><span class="v num" id="balV"></span></div>
+    <div class="gr"><div class="t">Largura estéreo<small>Acima de 100% abre o palco; abaixo junta os canais.</small></div><input type="range" id="wid" min="0" max="160" step="5" aria-label="Largura estéreo"><span class="v num" id="widV"></span></div>
+    <div class="gr"><div class="t">Limite de volume<small>Corte fixo para proteger o ouvido em sessões longas.</small></div><input type="range" id="lim" min="-20" max="0" step="1" aria-label="Limite de volume"><span class="v num" id="limV"></span></div>
+  </div>
+  <div class="grp" style="margin-top:16px"><details><summary>Ver a configuração do Equalizer APO</summary><div class="in"><pre id="cfg"></pre><div class="btns" style="margin-top:10px"><button id="cpB">Copiar</button></div></div></details></div>
+</section>
+
+<style>
+.tone{background:#000;color:#f5f5f7;border-radius:22px;padding:24px}
+.tone .big{font-size:clamp(48px,8vw,84px);font-weight:800;letter-spacing:-.045em;line-height:1;margin:4px 0 16px}
+.tone .big span{font-size:.4em;color:#8e8e98;letter-spacing:0;margin-left:6px}
+.tone input[type=range]{accent-color:#fff}
+.tone .seg{background:#1c1c1e;margin:16px 0}.tone .seg button{color:#f5f5f7}.tone .seg button[aria-pressed=true]{background:#3a3a3c}
+.tone .btns button:not(.pri){background:#1c1c1e;color:#f5f5f7}
+.tone .bar{height:6px;border-radius:3px;background:linear-gradient(90deg,#ff9f0a,#ff375f 33%,#5e5ce6 67%,#64d2ff);margin-top:6px;opacity:.85}
+</style>
+<section data-tab="teste" hidden>
+  <header class="pt"><h1>Teste</h1><p>Comece com o volume do Windows baixo.</p></header>
+  <div class="tone">
+    <div class="mut" style="color:#8e8e98;font-size:13px">Tom de teste</div>
+    <div class="big num" id="tfV"></div>
+    <input type="range" id="tf" min="0" max="1000" value="500" aria-label="Frequência do tom">
+    <div class="bar"></div>
+    <div class="seg" id="pan" role="group" aria-label="Canal"><button data-p="-1" aria-pressed="false">Esquerda</button><button data-p="0" aria-pressed="true">Os dois</button><button data-p="1" aria-pressed="false">Direita</button></div>
+    <div class="btns"><button class="pri" id="tPlay">Tocar tom</button><button id="tSweep">Varrer de 20 Hz a 20 kHz</button><button id="tStop">Parar</button></div>
+  </div>
+  <p class="foot">Toque um tom e mexa na banda daquela frequência para ouvir o efeito. Use Esquerda e Direita para conferir se os dois lados do fone soam iguais.</p>
+  <h3 class="gh">Ruído rosa</h3>
+  <div class="grp"><div class="gr"><div class="t">Mesma energia em cada oitava<small>Soa equilibrado num fone neutro. Corte a faixa que sobrar e reforce a que faltar.</small></div><button class="pri" id="nPlay">Tocar</button><button id="nStop">Parar</button></div></div>
+</section>
+
+<style>
+.steps .gr{align-items:flex-start}
+.steps .sn{width:28px;height:28px;border-radius:50%;background:var(--fill);display:grid;place-items:center;font-weight:700;font-size:13px;flex:none}
+.steps .done .sn{background:var(--ok);color:#fff}
+.steps .now2 .sn{background:var(--ac);color:#fff}
+.steps h3{font-size:16px;font-weight:700;margin-bottom:3px}
+.steps p{color:var(--mut);font-size:14px}
+#connB{margin-top:10px}
+#connB p{margin-bottom:10px}
+.pbar{height:6px;border-radius:3px;background:var(--fill);overflow:hidden;margin:4px 0 12px}.pbar i{display:block;height:100%;background:var(--ac);transition:width .3s}
+</style>
+<section data-tab="conexao" hidden>
+  <header class="pt"><h1>Conexão</h1><p>O som é processado pelo Equalizer APO, que roda no Windows mesmo com o app fechado.</p></header>
+  <div class="two">
+    <div class="grp steps" id="steps">
+      <div class="gr" data-s="app"><span class="sn">1</span><div class="t"><h3>Abrir como app</h3><p>Instale o Kotequalizzer pelo app Claude no PC e abra pelo Menu Iniciar.</p></div></div>
+      <div class="gr" data-s="apo"><span class="sn">2</span><div class="t"><h3>Instalar o Equalizer APO</h3><p>Grátis, em <a href="https://sourceforge.net/projects/equalizerapo/" target="_blank" rel="noopener">sourceforge.net/projects/equalizerapo</a>. No Configurator, marque o headset em Playback devices e reinicie o PC.</p></div></div>
+      <div class="gr" data-s="link"><span class="sn">3</span><div class="t"><h3>Conectar</h3><p>O app guarda uma cópia do seu config do APO e passa a controlá-lo.</p><div id="connB"></div><div class="msg" id="connM"></div></div></div>
+    </div>
+    <div>
+      <div class="grp"><div class="gr" style="align-items:flex-start"><div class="t"><h3 style="font-size:16px;font-weight:700;margin-bottom:4px">Atalhos e bandeja</h3><p class="mut" style="font-size:14px"><kbd style="background:var(--fill)">Alt</kbd> <kbd style="background:var(--fill)">Shift</kbd> + 1 a 9 trocam de preset, + F liga o Foco em passos e + 0 liga e desliga o equalizador, mesmo com o jogo em tela cheia. O ícone na bandeja mostra o preset atual.</p><div class="btns" style="margin-top:12px"><button class="pri" id="keysB">Ativar atalhos e bandeja</button></div><div class="msg" id="keysM"></div></div></div></div>
+    </div>
+  </div>
+</section>
+</main>
+</div>
+
+<script type="module">
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const br = (n, d = 1) => n.toFixed(d).replace('.', ',');
+const FS = 48000, FILE = 'headset-eq.txt', BACK = 'config.antes-do-app.txt';
+const TYPES = {PK:'Pico', LSC:'Prateleira grave', HSC:'Prateleira aguda', HPQ:'Passa-alta', LPQ:'Passa-baixa'};
+const GAIN = t => /PK|LSC|HSC/.test(t);
+const F10 = [32,64,125,250,500,1000,2000,4000,8000,16000];
+const mk = gs => F10.map((f,i) => ({on:true, type:'PK', f, g:gs[i], q:1}));
+const BUILT = [
+  {id:'plano', name:'Plano', info:'Sem mudanças.', bands:mk([0,0,0,0,0,0,0,0,0,0])},
+  {id:'passos', name:'CS2 Passos', info:'Corta grave e realça os passos. Para o competitivo.', bands:mk([-6,-5,-3,-1,0,1,3,4,1,-1])},
+  {id:'cs2eq', name:'CS2 Equilibrado', info:'Pouca mudança e mais clareza. Para jogar por horas.', bands:mk([-2,-2,-1,0,0,0,2,2,1,0])},
+  {id:'cs2conf', name:'CS2 Conforto', info:'Granada, AWP e flash mais suaves.', bands:mk([-6,-6,-4,-2,0,0,1,0,-2,-3])},
+  {id:'imersao', name:'Imersão', info:'Grave e brilho para filmes e campanha.', bands:mk([4,4,2,0,-1,0,1,2,2,1])},
+  {id:'musica', name:'Música', info:'Curva em V suave.', bands:mk([3,2,1,0,-1,-1,0,1,2,2])},
+  {id:'voz', name:'Voz e chat', info:'Destaca as vozes e tira o grave.', bands:mk([-6,-4,-2,0,1,2,3,2,0,-2])},
+  {id:'grave', name:'Grave forte', info:'Mais peso abaixo de 250 Hz.', bands:mk([6,5,3,1,0,0,0,0,0,0])}
+];
+const clone = o => JSON.parse(JSON.stringify(o));
+let S = {bands:clone(BUILT[0].bands), preset:'plano', custom:[], autoPre:true, pre:0, bal:0, wid:100, lim:0, byp:false, sel:0, rules:[], auto:false, autoDef:'plano',
+  focus:false, focusDb:4, chk:{}, cs:{lr:0.5, voice:0.6, music:true, persp:true, mute:false}, best:{}, devs:{}, curDev:null, devSplit:true};
+const undoS = [], redoS = [];
+let desk = null, apoDir = null, status = 'preview', keysOn = false, trayOn = false, notifOn = false, lastErr = '';
+
+const QS = new URLSearchParams(location.search), TOKEN = QS.get('t'), LOCAL = !!TOKEN && /^(127\.0\.0\.1|localhost)$/.test(location.hostname);
+async function api(path, body) {
+  const r = await fetch(path, {method: body ? 'POST' : 'GET', headers: {'X-Token': TOKEN, 'Content-Type': 'application/json'}, body: body ? JSON.stringify(body) : undefined});
+  const j = await r.json().catch(() => ({error: 'Resposta inválida do Kotequalizzer'}));
+  if (!r.ok || j.error) throw new Error(j.error || 'Erro ' + r.status);
+  return j;
+}
+const localDesk = {local: true, fs: {
+  readFile: p => api('/api/fs', {op: 'read', path: p}).then(j => j.data),
+  writeFile: (p, d) => api('/api/fs', {op: 'write', path: p, data: d}).then(() => {}),
+  exists: p => api('/api/fs', {op: 'exists', path: p}).then(j => !!j.ok),
+  copyFile: (a, b) => api('/api/fs', {op: 'copy', path: a, path2: b}).then(() => {}),
+  mkdir: p => api('/api/fs', {op: 'mkdir', path: p}).then(() => {})
+}};
+const canRun = () => !!(desk?.childProcess || desk?.local);
+let fsReady = false;
+const all = () => [...BUILT, ...S.custom];
+const byId = id => all().find(p => p.id === id);
+const push = () => { undoS.push(JSON.stringify(S)); if (undoS.length > 80) undoS.shift(); redoS.length = 0; };
+
+/* ---------- cor de espectro ---------- */
+const SPEC = [[20,[255,159,10]],[200,[255,55,95]],[2000,[94,92,230]],[20000,[100,210,255]]];
+function col(f) {
+  const l = Math.log10(Math.min(20000, Math.max(20, f)));
+  for (let i = 0; i < SPEC.length - 1; i++) {
+    const [f0, c0] = SPEC[i], [f1, c1] = SPEC[i + 1], l0 = Math.log10(f0), l1 = Math.log10(f1);
+    if (l <= l1) { const t = (l - l0) / (l1 - l0); return `rgb(${c0.map((v, k) => Math.round(v + (c1[k] - v) * t)).join(',')})`; }
+  }
+  return 'rgb(100,210,255)';
+}
+
+/* ---------- filtros (RBJ) ---------- */
+function coef(b) {
+  const A = 10 ** (b.g / 40), w = 2 * Math.PI * Math.min(b.f, FS/2 - 1) / FS, c = Math.cos(w), s = Math.sin(w), al = s / (2 * Math.max(b.q, 0.05)), k = 2 * Math.sqrt(A) * al;
+  switch (b.type) {
+    case 'LSC': return [A*((A+1)-(A-1)*c+k), 2*A*((A-1)-(A+1)*c), A*((A+1)-(A-1)*c-k), (A+1)+(A-1)*c+k, -2*((A-1)+(A+1)*c), (A+1)+(A-1)*c-k];
+    case 'HSC': return [A*((A+1)+(A-1)*c+k), -2*A*((A-1)+(A+1)*c), A*((A+1)+(A-1)*c-k), (A+1)-(A-1)*c+k, 2*((A-1)-(A+1)*c), (A+1)-(A-1)*c-k];
+    case 'HPQ': return [(1+c)/2, -(1+c), (1+c)/2, 1+al, -2*c, 1-al];
+    case 'LPQ': return [(1-c)/2, 1-c, (1-c)/2, 1+al, -2*c, 1-al];
+    default: return [1+al*A, -2*c, 1-al*A, 1+al/A, -2*c, 1-al/A];
+  }
+}
+function magDb(co, f) {
+  const w = 2 * Math.PI * f / FS, c1 = Math.cos(w), s1 = Math.sin(w), c2 = Math.cos(2*w), s2 = Math.sin(2*w);
+  const [b0,b1,b2,a0,a1,a2] = co;
+  const nr = b0 + b1*c1 + b2*c2, ni = -(b1*s1 + b2*s2), dr = a0 + a1*c1 + a2*c2, di = -(a1*s1 + a2*s2);
+  return 10 * Math.log10((nr*nr + ni*ni) / (dr*dr + di*di));
+}
+const focusList = on => on ? [{on:true, type:'PK', f:3000, g:S.focusDb, q:0.8}, {on:true, type:'LSC', f:150, g:-S.focusDb, q:0.7}] : [];
+const focusBands = () => focusList(S.focus);
+const curveOf = (bands, fr) => { const cs = bands.filter(b => b.on).map(coef); return fr.map(f => cs.reduce((a, c) => a + magDb(c, f), 0)); };
+const curve = fr => curveOf([...S.bands, ...focusBands()], fr);
+const LOGF = Array.from({length:240}, (_, i) => 20 * 1000 ** (i / 239));
+function preFor(bands, focus) {
+  const peak = Math.max(0, ...curveOf([...bands, ...focusList(focus)], LOGF)), w = S.wid / 100;
+  return -Math.ceil((peak + (w > 1 ? 20 * Math.log10(w) : 0)) * 10) / 10;
+}
+const autoPre = () => preFor(S.bands, S.focus);
+const preNow = () => (S.autoPre ? autoPre() : S.pre) + S.lim;
+const clampDb = d => Math.max(-15, Math.min(15, d));
+
+/* miniatura da curva: viewBox 0 0 120 40 */
+const MF = Array.from({length:61}, (_, i) => 20 * 1000 ** (i / 60));
+function mini(bands) {
+  const c = curveOf(bands, MF), pts = c.map((d, i) => `${(i * 2).toFixed(1)},${(20 - clampDb(d) * 1.2).toFixed(1)}`).join(' ');
+  return `<line x1="0" x2="120" y1="20" y2="20" stroke="var(--sep)" stroke-width="1" vector-effect="non-scaling-stroke"/><polyline points="${pts}" fill="none" stroke="url(#specMini)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`;
+}
+
+/* ---------- texto do Equalizer APO ---------- */
+function cfgText() {
+  const L = ['# Gerado pelo app Kotequalizzer. Mude pelo app, nao edite a mao.'];
+  if (S.byp) { L.push('# Equalizador desligado', `Preamp: ${S.lim.toFixed(1)} dB`); return L.join('\r\n') + '\r\n'; }
+  const ids = Object.keys(S.devs);
+  if (S.devSplit && S.curDev && ids.length) {
+    ids.forEach(g => {
+      const d = S.devs[g], v = g === S.curDev ? {bands: S.bands, focus: S.focus} : devView(d);
+      L.push('', `# ${String(d.name || 'Dispositivo').replace(/[\r\n]/g, ' ')}`, `Device: ${g}${/^\{.+\}$/.test(g) ? '; ' + g.slice(1, -1) : ''}`, ...bodyFor(v.bands, v.focus));
+    });
+  } else L.push(...bodyFor(S.bands, S.focus));
+  return L.join('\r\n') + '\r\n';
+}
+function bodyFor(bands, focus) {
+  const L = [`Preamp: ${((S.autoPre ? preFor(bands, focus) : S.pre) + S.lim).toFixed(1)} dB`];
+  bands.forEach((b, i) => L.push(`Filter ${i+1}: ${b.on ? 'ON' : 'OFF'} ${b.type} Fc ${Math.round(b.f)} Hz${GAIN(b.type) ? ` Gain ${b.g.toFixed(1)} dB` : ''} Q ${b.q.toFixed(2)}`));
+  if (focus) { L.push('# Camada Foco em passos'); focusList(true).forEach(b => L.push(`Filter: ON ${b.type} Fc ${b.f} Hz Gain ${b.g.toFixed(1)} dB Q ${b.q.toFixed(2)}`)); }
+  if (S.wid !== 100) { const w = S.wid / 100, a = ((1 + w) / 2).toFixed(3), x = ((1 - w) / 2).toFixed(3); L.push(`Copy: L=${a}*L+${x}*R R=${a}*R+${x}*L`); }
+  if (S.bal) L.push(`Channel: ${S.bal > 0 ? 'L' : 'R'}`, `Preamp: ${(-Math.abs(S.bal)).toFixed(1)} dB`, 'Channel: all');
+  return L;
+}
+function parseImport(txt) {
+  const out = [];
+  for (const line of txt.split(/\r?\n/)) {
+    const m = line.match(/Filter\s*\d*\s*:\s*(ON|OFF)\s+(PK|PEQ|LSC|HSC|LS|HS|HPQ|LPQ|HP|LP)\s+Fc\s+([\d.]+)\s*Hz(?:\s+Gain\s+(-?[\d.]+)\s*dB)?(?:\s+Q\s+([\d.]+))?/i);
+    if (!m) continue;
+    let t = m[2].toUpperCase(); t = {PEQ:'PK', LS:'LSC', HS:'HSC', HP:'HPQ', LP:'LPQ'}[t] || t;
+    out.push({on: m[1].toUpperCase() === 'ON', type: t, f: +m[3], g: +(m[4] || 0), q: +(m[5] || (t === 'PK' ? 1 : 0.71))});
+  }
+  return out;
+}
+
+/* ---------- navegação ---------- */
+const TABS = ['equalizar', 'jogo', 'presets', 'som', 'teste', 'conexao'];
+function route() {
+  const t = TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'equalizar';
+  document.querySelectorAll('section[data-tab]').forEach(s => s.hidden = s.dataset.tab !== t);
+  document.querySelectorAll('nav a').forEach(a => a.hash === '#' + t ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  if (t === 'equalizar') draw();
+}
+addEventListener('hashchange', () => { route(); scrollTo(0, 0); });
+
+/* ---------- tela do equalizador ---------- */
+const svg = $('g');
+const GX = [20,50,100,200,500,1000,2000,5000,10000,20000], GY = [-12,-6,0,6,12];
+let dim = {W:600, H:300};
+const ml = 40, mr = 16, mt = 40, mb = 28;
+const xOf = f => ml + Math.log10(f / 20) / 3 * (dim.W - ml - mr);
+const fOf = x => 20 * 10 ** (3 * (x - ml) / (dim.W - ml - mr));
+const yOf = d => mt + (15 - d) / 30 * (dim.H - mt - mb);
+const dOf = y => 15 - (y - mt) / (dim.H - mt - mb) * 30;
+const fmtF = f => f >= 1000 ? br(f / 1000, f >= 10000 ? 0 : 1).replace(',0', '') + 'k' : String(Math.round(f));
+function draw() {
+  if (!svg.clientWidth) return;
+  dim = {W: svg.clientWidth, H: svg.clientHeight};
+  const {W, H} = dim, N = Math.max(160, Math.round(W / 2));
+  const fr = Array.from({length:N}, (_, i) => 20 * 1000 ** (i / (N - 1)));
+  const tot = S.byp ? fr.map(() => 0) : curve(fr);
+  let s = `<defs><linearGradient id="spec" gradientUnits="userSpaceOnUse" x1="${ml}" x2="${W-mr}" y1="0" y2="0"><stop offset="0" stop-color="#ff9f0a"/><stop offset=".333" stop-color="#ff375f"/><stop offset=".667" stop-color="#5e5ce6"/><stop offset="1" stop-color="#64d2ff"/></linearGradient>
+    <linearGradient id="fade" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <mask id="fm"><rect x="0" y="0" width="${W}" height="${H}" fill="url(#fade)"/></mask>
+    <filter id="glow" x="-10%" y="-50%" width="120%" height="200%"><feGaussianBlur stdDeviation="7"/></filter></defs>`;
+  GX.forEach(f => s += `<line class="gl" x1="${xOf(f)}" x2="${xOf(f)}" y1="${mt}" y2="${H-mb}"/>${f > 20 && f < 20000 ? `<text class="ax" x="${xOf(f)}" y="${H-9}" text-anchor="middle">${fmtF(f)}</text>` : ''}`);
+  GY.forEach(d => s += `<line class="${d===0?'z':'gl'}" x1="${ml}" x2="${W-mr}" y1="${yOf(d)}" y2="${yOf(d)}"/><text class="ax" x="${ml-8}" y="${yOf(d)+4}" text-anchor="end">${d>0?'+':''}${d}</text>`);
+  [[20, 250, 'Graves'], [250, 4000, 'Médios'], [4000, 20000, 'Agudos']].forEach(([a, b, n], i) => {
+    if (i) s += `<line x1="${xOf(a)}" x2="${xOf(a)}" y1="${mt-18}" y2="${mt-6}" stroke="#3a3a42"/>`;
+    s += `<text class="zn" x="${(xOf(a) + xOf(b)) / 2}" y="${mt-10}" text-anchor="middle">${n}</text>`;
+  });
+  const sb = S.bands[S.sel];
+  if (sb && sb.on && !S.byp) {
+    const c = coef(sb);
+    s += `<polyline points="${fr.map(f => `${xOf(f).toFixed(1)},${yOf(clampDb(magDb(c, f))).toFixed(1)}`).join(' ')}" fill="none" stroke="${col(sb.f)}" stroke-opacity=".55" stroke-width="1.5" stroke-dasharray="3 5"/>`;
+  }
+  const pts = fr.map((f, i) => `${xOf(f).toFixed(1)},${yOf(clampDb(tot[i])).toFixed(1)}`).join(' ');
+  s += `<polygon points="${xOf(20)},${H-mb} ${pts} ${xOf(20000)},${H-mb}" fill="url(#spec)" opacity=".22" mask="url(#fm)"/>`;
+  s += `<polyline points="${pts}" fill="none" stroke="url(#spec)" stroke-width="7" opacity=".5" filter="url(#glow)"/>`;
+  s += `<polyline points="${pts}" fill="none" stroke="url(#spec)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`;
+  S.bands.forEach((b, i) => {
+    const sel = i === S.sel, c = col(b.f);
+    s += `<g class="h ${b.on?'':'off'}" data-i="${i}" transform="translate(${xOf(b.f).toFixed(1)},${yOf(GAIN(b.type) ? b.g : 0).toFixed(1)})">${sel ? `<circle r="17" fill="${c}" opacity=".25"/>` : ''}<circle r="${sel ? 11 : 8}" fill="${sel ? c : '#fff'}" stroke="${sel ? '#fff' : c}" stroke-width="${sel ? 2.5 : 3}"/>${sel ? `<text y="3.5">${i+1}</text>` : ''}</g>`;
+  });
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.innerHTML = s;
+  $('pk').innerHTML = S.byp ? '<b>Desligado</b>equalizador' : `<b class="num">${br(preNow())} dB</b>pré-amp${S.autoPre ? ' automático' : ''}${S.focus ? '<br><em>Foco em passos ligado</em>' : ''}`;
+}
+const ro = new ResizeObserver(draw); ro.observe(svg);
+
+/* ---------- interface ---------- */
+$('iType').innerHTML = Object.entries(TYPES).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
+function chips() {
+  $('chips').innerHTML = all().map(p => `<button class="chip ${p.id===S.preset?'act':''}" data-p="${esc(p.id)}">${esc(p.name)}</button>`).join('') + (S.preset ? '' : '<button class="chip act" disabled>Personalizado</button>');
+}
+const tile = (p, i, extra = '') => `<div class="tw"><button class="tile ${p.id===S.preset?'act':''}" data-p="${esc(p.id)}"><svg class="mini" viewBox="0 0 120 40" preserveAspectRatio="none" aria-hidden="true">${mini(p.bands)}</svg><strong>${esc(p.name)}</strong>${p.info ? `<small>${esc(p.info)}</small>` : ''}<span class="k">${p.id===S.preset ? '<b>Em uso</b>' : ''}${i < 9 ? `Alt+Shift+${i+1}` : ''}</span></button>${extra}</div>`;
+function plist() {
+  $('plist').innerHTML = all().map((p, i) => tile(p, i, p.custom ? `<button class="del" data-del="${esc(p.id)}" aria-label="Apagar ${esc(p.name)}">Apagar</button>` : '')).join('');
+  const opts = all().map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
+  $('autoDef').innerHTML = opts; $('autoDef').value = S.autoDef;
+  $('rules').innerHTML = S.rules.map((r, i) => `<div class="gr" data-r="${i}"><input type="text" data-k="exe" value="${esc(r.exe)}" placeholder="jogo.exe" aria-label="Programa" style="flex:1"><select data-k="preset" aria-label="Preset">${opts}</select><button class="x" data-rm="${i}" aria-label="Remover">Remover</button></div>`).join('');
+  S.rules.forEach((r, i) => { const sel = $('rules').querySelector(`[data-r="${i}"] select`); if (sel) sel.value = r.preset; });
+  $('autoOn').checked = S.auto;
+}
+function rows() {
+  $('tb').innerHTML = S.bands.map((b, i) => `<tr class="${i===S.sel?'sel':''}" data-i="${i}">
+    <td class="n" data-pick="${i}"><i style="background:${col(b.f)}"></i>${i+1}</td>
+    <td><input type="checkbox" data-k="on" ${b.on?'checked':''} aria-label="Banda ${i+1} ativa"></td>
+    <td><select data-k="type" aria-label="Tipo">${Object.entries(TYPES).map(([k,v]) => `<option value="${k}" ${k===b.type?'selected':''}>${v}</option>`).join('')}</select></td>
+    <td><input type="number" data-k="f" min="20" max="20000" step="1" value="${Math.round(b.f)}" aria-label="Frequência"></td>
+    <td><input type="number" data-k="g" min="-15" max="15" step="0.5" value="${b.g.toFixed(1)}" ${GAIN(b.type)?'':'disabled'} aria-label="Ganho"></td>
+    <td><input type="number" data-k="q" min="0.1" max="10" step="0.05" value="${b.q.toFixed(2)}" aria-label="Q"></td>
+    <td><button class="x" data-rm="${i}" aria-label="Remover banda ${i+1}">Remover</button></td></tr>`).join('');
+}
+function insp() {
+  const b = S.bands[S.sel], has = !!b;
+  for (const id of ['iF', 'iG', 'iQ', 'iType', 'iOn', 'iDel', 'iPrev', 'iNext']) $(id).disabled = !has;
+  if (!has) { $('iName').textContent = 'Sem bandas'; return; }
+  $('iName').innerHTML = `<i style="background:${col(b.f)}"></i>Banda ${S.sel + 1}`;
+  if (document.activeElement !== $('iF')) $('iF').value = Math.round(b.f);
+  if (document.activeElement !== $('iG')) $('iG').value = b.g.toFixed(1);
+  if (document.activeElement !== $('iQ')) $('iQ').value = b.q.toFixed(2);
+  $('iG').disabled = !GAIN(b.type); $('iType').value = b.type; $('iOn').checked = b.on;
+}
+function nowRender() {
+  $('nowP').textContent = S.byp ? 'Equalizador desligado' : (byId(S.preset)?.name || 'Personalizado');
+  $('nowC').innerHTML = mini(S.byp ? [] : [...S.bands, ...focusBands()]);
+  $('byp').checked = !S.byp; $('qFocus').checked = S.focus;
+  $('undo').disabled = !undoS.length; $('redo').disabled = !redoS.length;
+}
+function outputs() {
+  const p = S.autoPre ? autoPre() : S.pre;
+  $('autoPre').checked = S.autoPre; $('pre').disabled = S.autoPre;
+  $('pre').value = p; $('preV').textContent = br(p) + ' dB';
+  $('bal').value = S.bal; $('balV').textContent = S.bal === 0 ? 'Centro' : (S.bal > 0 ? 'Dir. +' : 'Esq. +') + br(Math.abs(S.bal));
+  $('wid').value = S.wid; $('widV').textContent = S.wid + '%';
+  $('lim').value = S.lim; $('limV').textContent = S.lim ? S.lim + ' dB' : 'Livre';
+  $('cfg').textContent = cfgText();
+  insp(); nowRender();
+}
+function render(full = true) { if (full) { chips(); rows(); plist(); if (typeof csRender === 'function') csRender(); } outputs(); draw(); conn(); devRender(); save(); }
+function syncRow(i) {
+  const tr = $('tb').querySelector(`tr[data-i="${i}"]`), b = S.bands[i]; if (!tr) return;
+  tr.querySelector('[data-k=f]').value = Math.round(b.f); tr.querySelector('[data-k=g]').value = b.g.toFixed(1); tr.querySelector('[data-k=q]').value = b.q.toFixed(2);
+  tr.querySelector('.n i').style.background = col(b.f);
+}
+const edited = () => { if (S.preset) { S.preset = null; chips(); plist(); csRender(); tray(); } };
+function applyPreset(id, note) {
+  const p = byId(id); if (!p || S.preset === id) return;
+  push(); S.bands = clone(p.bands); S.preset = p.id; S.sel = 0; render(); tray();
+  if (note && notifOn) desk.notification.show({body: `${note}: ${p.name}`}).catch(() => {});
+}
+
+document.addEventListener('click', e => {
+  const d = e.target.closest('[data-del]');
+  if (d) { e.stopPropagation(); push(); S.custom = S.custom.filter(x => x.id !== d.dataset.del); if (S.preset === d.dataset.del) S.preset = null; S.rules = S.rules.filter(r => r.preset !== d.dataset.del); render(); tray(); return; }
+  const p = e.target.closest('[data-p]'); if (p && !e.target.closest('#pan')) applyPreset(p.dataset.p);
+});
+function setBand(i, k, raw) {
+  const b = S.bands[i]; if (!b) return;
+  if (k === 'on') b.on = raw; else if (k === 'type') b.type = raw;
+  else { const v = parseFloat(raw); if (isNaN(v)) return; b[k] = k === 'f' ? Math.min(20000, Math.max(20, v)) : k === 'g' ? clampDb(v) : Math.min(10, Math.max(0.1, v)); }
+}
+$('tb').addEventListener('input', e => {
+  const t = e.target, i = +t.closest('tr').dataset.i, k = t.dataset.k; if (!k) return;
+  push(); setBand(i, k, k === 'on' ? t.checked : t.value); S.sel = i; edited(); if (k === 'type') rows(); render(false);
+});
+$('tb').addEventListener('click', e => {
+  const r = e.target.closest('[data-rm]');
+  if (r) { push(); S.bands.splice(+r.dataset.rm, 1); S.sel = Math.max(0, Math.min(S.sel, S.bands.length - 1)); edited(); render(); return; }
+  const p = e.target.closest('[data-pick]'); if (p) { S.sel = +p.dataset.pick; rows(); outputs(); draw(); }
+});
+for (const [id, k] of [['iF', 'f'], ['iG', 'g'], ['iQ', 'q'], ['iType', 'type'], ['iOn', 'on']]) $(id).addEventListener('input', e => {
+  push(); setBand(S.sel, k, k === 'on' ? e.target.checked : e.target.value); edited(); if (k === 'type') rows(); else syncRow(S.sel); render(false);
+});
+$('iPrev').onclick = () => { if (!S.bands.length) return; S.sel = (S.sel + S.bands.length - 1) % S.bands.length; rows(); outputs(); draw(); };
+$('iNext').onclick = () => { if (!S.bands.length) return; S.sel = (S.sel + 1) % S.bands.length; rows(); outputs(); draw(); };
+$('iDel').onclick = () => { if (!S.bands.length) return; push(); S.bands.splice(S.sel, 1); S.sel = Math.max(0, Math.min(S.sel, S.bands.length - 1)); edited(); render(); };
+$('addB').onclick = () => { if (S.bands.length >= 20) return; push(); S.bands.push({on:true, type:'PK', f:1000, g:0, q:1}); S.sel = S.bands.length - 1; edited(); render(); };
+$('flat').onclick = () => { push(); S.bands.forEach(b => b.g = 0); edited(); render(); };
+function undo() { const h = undoS.pop(); if (!h) return; redoS.push(JSON.stringify(S)); S = JSON.parse(h); render(); tray(); }
+function redo() { const h = redoS.pop(); if (!h) return; undoS.push(JSON.stringify(S)); S = JSON.parse(h); render(); tray(); }
+$('undo').onclick = undo; $('redo').onclick = redo;
+addEventListener('keydown', e => {
+  if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) || !(e.ctrlKey || e.metaKey)) return;
+  if (e.key === 'z' && !e.shiftKey) { e.preventDefault(); undo(); } else if (e.key === 'y' || (e.key === 'Z' && e.shiftKey)) { e.preventDefault(); redo(); }
+});
+$('byp').onchange = e => { S.byp = !e.target.checked; render(false); tray(); };
+$('autoPre').onchange = e => { push(); S.autoPre = e.target.checked; if (!S.autoPre) S.pre = autoPre(); render(false); };
+for (const k of ['pre', 'bal', 'wid', 'lim']) { $(k).addEventListener('pointerdown', push); $(k).oninput = e => { S[k] = +e.target.value; render(false); }; }
+
+/* presets, backup, importação */
+$('pSave').onclick = () => {
+  const n = $('pName').value.trim(); if (!n) { $('pName').focus(); return; }
+  push(); const id = 'c' + Date.now(); S.custom.push({id, name: n.slice(0, 30), bands: clone(S.bands), custom: true}); S.preset = id; $('pName').value = ''; render(); tray();
+};
+$('bkCopy').onclick = () => {
+  const t = JSON.stringify({app:'Kotequalizzer', presets:S.custom, rules:S.rules});
+  $('bk').value = t; navigator.clipboard.writeText(t).then(() => $('bkM').textContent = `${S.custom.length} presets copiados.`, () => $('bkM').textContent = 'Selecione o texto acima e copie.');
+};
+$('bkLoad').onclick = () => {
+  try {
+    const j = JSON.parse($('bk').value), ps = (j.presets || []).filter(p => p && p.name && Array.isArray(p.bands));
+    push(); const have = new Set(S.custom.map(p => p.id));
+    ps.forEach(p => { if (!have.has(p.id)) S.custom.push({id: String(p.id || 'c' + Date.now() + Math.random()), name: String(p.name).slice(0, 30), bands: p.bands.slice(0, 20).map(b => ({on: !!b.on, type: TYPES[b.type] ? b.type : 'PK', f: +b.f || 1000, g: clampDb(+b.g || 0), q: +b.q || 1})), custom: true}); });
+    if (Array.isArray(j.rules)) S.rules = j.rules.filter(r => r && r.exe).map(r => ({exe: String(r.exe), preset: String(r.preset)}));
+    render(); tray(); $('bkM').textContent = `${ps.length} presets restaurados.`;
+  } catch { $('bkM').textContent = 'Esse texto não é um backup do Kotequalizzer.'; }
+};
+$('impB').onclick = () => {
+  const b = parseImport($('imp').value);
+  if (!b.length) { $('impM').textContent = 'Nenhuma linha "Filter: ON ..." encontrada no texto.'; return; }
+  push(); S.bands = b.slice(0, 20); S.sel = 0; S.autoPre = true; edited(); render();
+  $('impM').textContent = `${Math.min(b.length, 20)} bandas importadas. Salve como preset para guardar.`;
+};
+$('cpB').onclick = () => navigator.clipboard.writeText(cfgText()).catch(() => {});
+
+/* tela: mouse e teclado */
+let drag = null;
+const pt = e => { const r = svg.getBoundingClientRect(); return [(e.clientX - r.left) * dim.W / r.width, (e.clientY - r.top) * dim.H / r.height]; };
+svg.addEventListener('pointerdown', e => { const h = e.target.closest('.h'); if (!h) return; S.sel = +h.dataset.i; push(); drag = S.sel; svg.setPointerCapture(e.pointerId); rows(); outputs(); draw(); });
+svg.addEventListener('pointermove', e => {
+  if (drag === null) return;
+  const [x, y] = pt(e), b = S.bands[drag];
+  b.f = Math.round(Math.min(20000, Math.max(20, fOf(x)))); if (GAIN(b.type)) b.g = Math.round(clampDb(dOf(y)) * 2) / 2;
+  edited(); syncRow(drag); outputs(); draw(); save();
+});
+const end = () => { if (drag !== null) { drag = null; render(false); } };
+svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end);
+svg.addEventListener('wheel', e => {
+  const b = S.bands[S.sel]; if (!b) return; e.preventDefault();
+  b.q = +Math.min(10, Math.max(0.1, b.q * (e.deltaY < 0 ? 1.1 : 1 / 1.1))).toFixed(2); edited(); syncRow(S.sel); outputs(); draw(); save();
+}, {passive:false});
+svg.addEventListener('dblclick', e => {
+  if (e.target.closest('.h') || S.bands.length >= 20) return; const [x, y] = pt(e);
+  push(); S.bands.push({on:true, type:'PK', f: Math.round(fOf(x)), g: Math.round(clampDb(dOf(y)) * 2) / 2, q:1}); S.sel = S.bands.length - 1; edited(); render();
+});
+$('gbox').addEventListener('keydown', e => {
+  const b = S.bands[S.sel]; if (!b) return;
+  const k = e.key, big = e.shiftKey;
+  if (k === 'Tab') { if (S.bands.length < 2) return; e.preventDefault(); S.sel = (S.sel + (big ? S.bands.length - 1 : 1)) % S.bands.length; rows(); outputs(); draw(); return; }
+  const acts = {ArrowLeft: () => b.f = Math.max(20, Math.round(b.f / (big ? 1.12 : 1.03))), ArrowRight: () => b.f = Math.min(20000, Math.round(b.f * (big ? 1.12 : 1.03))),
+    ArrowUp: () => b.g = clampDb(b.g + (big ? 1 : 0.5)), ArrowDown: () => b.g = clampDb(b.g - (big ? 1 : 0.5)),
+    '[': () => b.q = +Math.max(0.1, b.q / 1.1).toFixed(2), ']': () => b.q = +Math.min(10, b.q * 1.1).toFixed(2)};
+  if (!acts[k]) return; e.preventDefault(); push(); acts[k](); edited(); syncRow(S.sel); render(false);
+});
+
+/* ---------- teste de som ---------- */
+let ac = null, src = null, panV = 0;
+const tf = () => Math.round(20 * 1000 ** ($('tf').value / 1000));
+const showTf = () => { const f = tf(); $('tfV').innerHTML = f >= 1000 ? `${br(f / 1000, f >= 10000 ? 1 : 2)}<span>kHz</span>` : `${f}<span>Hz</span>`; };
+$('tf').oninput = () => { showTf(); if (src?.frequency) src.frequency.setValueAtTime(tf(), ac.currentTime); };
+showTf();
+function out(level) {
+  ac = ac || new AudioContext(); ac.resume();
+  const g = ac.createGain(), p = ac.createStereoPanner(); g.gain.value = level; p.pan.value = panV;
+  g.connect(p).connect(ac.destination); out.pan = p; return g;
+}
+function stop() { try { src?.stop(); } catch {} src = null; }
+function tone(sweep) {
+  stop(); const g = out(0.06); src = ac.createOscillator(); src.connect(g);
+  const t = ac.currentTime;
+  if (sweep) { src.frequency.setValueAtTime(20, t); src.frequency.exponentialRampToValueAtTime(20000, t + 14); src.stop(t + 14); } else src.frequency.value = tf();
+  src.start(t);
+}
+function pink() {
+  stop(); const g = out(0.12), len = ac.sampleRate * 4, buf = ac.createBuffer(2, len, ac.sampleRate);
+  for (let ch = 0; ch < 2; ch++) {
+    const d = buf.getChannelData(ch); let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+    for (let i = 0; i < len; i++) { const w = Math.random() * 2 - 1;
+      b0 = 0.99886*b0 + w*0.0555179; b1 = 0.99332*b1 + w*0.0750759; b2 = 0.969*b2 + w*0.153852; b3 = 0.8665*b3 + w*0.3104856; b4 = 0.55*b4 + w*0.5329522; b5 = -0.7616*b5 - w*0.016898;
+      d[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + w*0.5362) * 0.11; b6 = w * 0.115926; }
+  }
+  src = ac.createBufferSource(); src.buffer = buf; src.loop = true; src.connect(g); src.start();
+}
+$('pan').onclick = e => { const b = e.target.closest('[data-p]'); if (!b) return; panV = +b.dataset.p; $('pan').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); if (out.pan) out.pan.pan.value = panV; };
+$('tPlay').onclick = () => tone(false); $('tSweep').onclick = () => tone(true); $('nPlay').onclick = pink; $('tStop').onclick = $('nStop').onclick = stop;
+
+/* ---------- perfis por jogo ---------- */
+$('rules').addEventListener('input', e => {
+  const r = e.target.closest('[data-r]'); if (!r) return; const i = +r.dataset.r, k = e.target.dataset.k;
+  S.rules[i][k] = k === 'exe' ? e.target.value.trim().toLowerCase() : e.target.value; save();
+});
+$('rules').addEventListener('click', e => { const r = e.target.closest('[data-rm]'); if (r) { S.rules.splice(+r.dataset.rm, 1); plist(); save(); } });
+$('ruleAdd').onclick = () => { S.rules.push({exe:'', preset: S.preset || 'passos'}); plist(); $('rules').querySelector('.gr:last-child input')?.focus(); save(); };
+$('autoDef').onchange = e => { S.autoDef = e.target.value; save(); };
+$('autoOn').onchange = e => { S.auto = e.target.checked; save(); if (S.auto && !canRun()) $('autoM').textContent = 'A troca automática funciona no app de desktop.'; else poll(); };
+async function procs() {
+  if (desk.local) return new Set([].concat((await api('/api/procs')).list || []));
+  const r = await desk.childProcess.exec('tasklist /fo csv /nh', {timeout: 8000});
+  return new Set(r.stdout.split(/\r?\n/).map(l => (l.match(/^"([^"]+)"/) || [])[1]?.toLowerCase()).filter(Boolean));
+}
+$('runList').onclick = async () => {
+  if (!canRun()) { $('autoM').textContent = 'A lista de programas aparece no app de desktop.'; return; }
+  try {
+    const skip = /^(svchost|system|registry|smss|csrss|wininit|services|lsass|winlogon|fontdrvhost|dwm|conhost|runtimebroker|searchhost|sihost|taskhostw|ctfmon|dllhost|backgroundtaskhost|textinputhost|startmenuexperiencehost|shellexperiencehost|explorer|tasklist|cmd|powershell|wmiprvse|spoolsv|audiodg|memory compression|secure system|system idle process|smartscreen|securityhealth.*|msmpeng|nissrv|applicationframehost|systemsettings|lockapp|useroobebroker|widgets|msedgewebview2)\.?(exe)?$/;
+    const list = [...await procs()].filter(n => !skip.test(n)).sort();
+    $('procs').innerHTML = list.map(n => `<button class="chip" data-exe="${esc(n)}">${esc(n)}</button>`).join('');
+    $('autoM').textContent = 'Clique num programa para criar uma regra para ele.';
+  } catch (e) { $('autoM').textContent = e.message; }
+};
+$('procs').onclick = e => { const b = e.target.closest('[data-exe]'); if (!b) return; S.rules.push({exe: b.dataset.exe, preset: 'passos'}); plist(); save(); };
+let pollT = 0, lastRule = null;
+async function poll() {
+  clearTimeout(pollT);
+  if (!S.auto || !canRun() || status === 'preview') return;
+  try {
+    const run = await procs(), hit = S.rules.find(r => r.exe && run.has(r.exe.endsWith('.exe') ? r.exe : r.exe + '.exe'));
+    const want = hit ? hit.preset : S.autoDef, key = hit ? hit.exe : '';
+    if (key !== lastRule) { lastRule = key; applyPreset(want, hit ? hit.exe : 'Sem jogo'); }
+    $('autoM').textContent = hit ? `${hit.exe} aberto, usando ${byId(want)?.name || want}.` : 'Nenhum jogo da lista aberto.';
+  } catch (e) { $('autoM').textContent = e.message; }
+  pollT = setTimeout(poll, 5000);
+}
+
+/* ---------- CS2 ---------- */
+const CS_IDS = ['passos', 'cs2eq', 'cs2conf'];
+const CHECK = [
+  ['sonic', 'Áudio espacial do Windows desligado', 'Configurações, Sistema, Som, seu headset, Áudio espacial: Desligado. O CS2 já faz o próprio 3D; dois juntos borram a posição.'],
+  ['dolby', 'Surround virtual do fone desligado', 'Se o seu Thresher tem botão de Dolby ou 7.1, deixe desligado no CS2, pelo mesmo motivo.'],
+  ['fmt', 'Formato 24 bits, 48000 Hz', 'Painel de som, Propriedades do headset, Avançado. É a taxa que o Kotequalizzer usa nos cálculos.'],
+  ['eq', 'Perfil de EQ do CS2 em Natural', 'Quem equaliza é o Kotequalizzer. Um segundo EQ por cima muda a curva que você ajustou.'],
+  ['vol', 'Volume do Windows fixo e moderado', 'Ache um volume confortável e não mexa mais: o ouvido calibra a distância dos passos por ele.'],
+  ['app', 'Kotequalizzer aberto ou minimizado', 'Necessário para o perfil automático e os atalhos.']
+];
+function csCfg() {
+  const c = S.cs, f = n => n.toFixed(2);
+  const L = ['// Gerado pelo Kotequalizzer: so audio', `snd_spatialize_lerp "${f(c.lr)}"`, `snd_steamaudio_enable_perspective_correction "${c.persp ? 1 : 0}"`, `voice_scale "${f(c.voice)}"`, `snd_mute_losefocus "${c.mute ? 1 : 0}"`];
+  if (c.music) L.push('snd_menumusic_volume "0"', 'snd_roundstart_volume "0"', 'snd_roundend_volume "0"', 'snd_mapobjective_volume "0"', 'snd_deathcamera_volume "0"', 'snd_mvp_volume "0"', 'snd_tensecondwarning_volume "0.3"');
+  L.push('echo "Kotequalizzer: audio carregado"');
+  return L.join('\r\n') + '\r\n';
+}
+function csRender() {
+  $('csPresets').innerHTML = CS_IDS.map(id => tile(byId(id), all().findIndex(p => p.id === id))).join('');
+  $('focusBox').classList.toggle('off', !S.focus);
+  $('focusV').textContent = S.focus ? `+${br(S.focusDb)} dB` : 'Desligado';
+  $('focusDb').value = S.focusDb; $('focusSw').checked = S.focus;
+  const c = S.cs;
+  $('csLr').value = c.lr; $('csLrV').textContent = Math.round(c.lr * 100) + '%';
+  $('csVoice').value = c.voice; $('csVoiceV').textContent = Math.round(c.voice * 100) + '%';
+  $('csPersp').checked = c.persp; $('csMusic').checked = c.music; $('csMute').checked = c.mute;
+  $('csCfg').textContent = csCfg();
+  $('chk').innerHTML = CHECK.map(([id, t, d]) => `<label class="gr ${S.chk[id]?'done':''}"><input type="checkbox" data-c="${id}" ${S.chk[id]?'checked':''}><span class="t"><strong>${t}</strong><small>${d}</small></span></label>`).join('');
+}
+function toggleFocus(note) {
+  push(); S.focus = !S.focus; render(); tray();
+  if (note && notifOn) desk.notification.show({body: S.focus ? 'Foco em passos ligado' : 'Foco em passos desligado'}).catch(() => {});
+}
+$('focusSw').onchange = () => toggleFocus();
+$('qFocus').onchange = () => toggleFocus();
+$('focusDb').addEventListener('pointerdown', push);
+$('focusDb').oninput = e => { S.focusDb = +e.target.value; render(false); csRender(); };
+$('csAuto').onclick = () => {
+  if (!S.rules.some(r => r.exe === 'cs2.exe')) S.rules.push({exe: 'cs2.exe', preset: 'passos'});
+  S.auto = true; render(); poll();
+  $('csAutoM').textContent = canRun() ? 'Ativado. Quando o CS2 abrir, entra o CS2 Passos.' : 'Regra criada. A troca acontece com o Kotequalizzer aberto como app.';
+};
+for (const [id, k] of [['csLr', 'lr'], ['csVoice', 'voice']]) $(id).oninput = e => { S.cs[k] = +e.target.value; csRender(); save(); };
+for (const [id, k] of [['csPersp', 'persp'], ['csMusic', 'music'], ['csMute', 'mute']]) $(id).onchange = e => { S.cs[k] = e.target.checked; csRender(); save(); };
+$('chk').onchange = e => { const id = e.target.dataset.c; if (!id) return; S.chk[id] = e.target.checked; csRender(); save(); };
+$('csCopy').onclick = () => navigator.clipboard.writeText(csCfg()).then(() => $('csM').textContent = 'Copiado. Cole num arquivo .cfg na pasta cfg do CS2.', () => {});
+async function findCs2() {
+  if (desk.local) return (await api('/api/cs2')).dir || null;
+  const r = await desk.childProcess.exec('reg query "HKCU\\Software\\Valve\\Steam" /v SteamPath', {timeout: 8000});
+  const m = r.stdout.match(/SteamPath\s+REG_SZ\s+(.+)/); if (!m) return null;
+  const steam = m[1].trim().replace(/\//g, '\\'), libs = [steam];
+  try { const v = await desk.fs.readFile(steam + '\\steamapps\\libraryfolders.vdf', 'utf8'); for (const x of v.matchAll(/"path"\s+"([^"]+)"/g)) libs.push(x[1].replace(/\\\\/g, '\\')); } catch {}
+  for (const l of libs) { const d = l + '\\steamapps\\common\\Counter-Strike Global Offensive\\game\\csgo\\cfg'; if (await desk.fs.exists(d).catch(() => false)) return d; }
+  return null;
+}
+$('csWrite').onclick = async () => {
+  if (!desk?.fs) { $('csM').textContent = 'Gravar direto funciona no app de desktop. Use Copiar.'; return; }
+  try {
+    const d = await findCs2();
+    if (!d) { $('csM').textContent = 'O CS2 não está nas bibliotecas da Steam deste PC. Use Copiar e salve o arquivo na pasta cfg do jogo.'; return; }
+    await desk.fs.writeFile(d + '\\kotequalizzer_audio.cfg', csCfg(), 'utf8');
+    $('csM').textContent = `Gravado em ${d}\\kotequalizzer_audio.cfg. Falta a opção de inicialização abaixo.`;
+  } catch (e) { $('csM').textContent = e.message; }
+};
+
+/* treino de direção: radar */
+const POS = {3: [[-1, 'Esquerda'], [0, 'Frente'], [1, 'Direita']], 5: [[-1, 'Esquerda'], [-0.5, 'Diag. esq.'], [0, 'Frente'], [0.5, 'Diag. dir.'], [1, 'Direita']]};
+let lvl = 3, tr = null;
+const cx = 200, cy = 200, R = 164;
+const pos = pan => { const a = Math.PI * (1 - (pan + 1) / 2); return [cx + Math.cos(a) * R * .82, cy - Math.sin(a) * R * .82]; };
+function arena(pan, state) {
+  let s = '';
+  [1, .66, .33].forEach(k => s += `<path d="M${cx - R*k} ${cy} A${R*k} ${R*k} 0 0 1 ${cx + R*k} ${cy}" fill="none" stroke="#2c2c30"/>`);
+  POS[lvl].forEach(([p]) => { const [x, y] = pos(p); s += `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#1f1f23"/><circle cx="${x}" cy="${y}" r="5" fill="#3a3a3f"/>`; });
+  s += `<line x1="${cx - R - 10}" y1="${cy}" x2="${cx + R + 10}" y2="${cy}" stroke="#2c2c30"/><circle cx="${cx}" cy="${cy - 2}" r="11" fill="#f5f5f7"/><path d="M${cx - 6} ${cy - 9} L${cx} ${cy - 19} L${cx + 6} ${cy - 9}" fill="#f5f5f7"/>`;
+  if (pan !== undefined) {
+    const [x, y] = pos(pan), c = state === 'ok' ? '#30d158' : '#ff453a';
+    s += `<circle class="rip" cx="${x}" cy="${y}" r="16" fill="none" stroke="${c}" stroke-width="3"/><circle cx="${x}" cy="${y}" r="12" fill="${c}"/>`;
+  } else if (tr?.cur) {
+    s += `<circle class="rip" cx="${cx}" cy="${cy - 2}" r="20" fill="none" stroke="#f5f5f7" stroke-width="2"/>`;
+  }
+  $('arena').innerHTML = s;
+}
+function steps(pan, vol) {
+  ac = ac || new AudioContext(); ac.resume();
+  const p = ac.createStereoPanner(); p.pan.value = pan; p.connect(ac.destination);
+  const len = Math.floor(ac.sampleRate * 0.09), buf = ac.createBuffer(1, len, ac.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len / 5));
+  const t0 = ac.currentTime + 0.05;
+  for (let k = 0; k < 4; k++) {
+    const s = ac.createBufferSource(), bp = ac.createBiquadFilter(), g = ac.createGain();
+    s.buffer = buf; bp.type = 'bandpass'; bp.frequency.value = 900 + Math.random() * 1800; bp.Q.value = 0.9; g.gain.value = 0.35 * vol;
+    s.connect(bp).connect(g).connect(p); s.start(t0 + k * 0.34 + Math.random() * 0.03);
+  }
+}
+function ansRender() {
+  $('ans').className = 'ans ' + (lvl === 3 ? 'e3' : '');
+  $('ans').innerHTML = POS[lvl].map(([p, n]) => `<button data-a="${p}" ${tr?.cur ? '' : 'disabled'}>${n}</button>`).join('');
+}
+function scoreRender() {
+  const b = S.best[lvl];
+  const r = tr ? `<div><b>${tr.hit}/${tr.n}</b>acertos</div><div><b>${tr.n ? Math.round(tr.ms / tr.n) : 0} ms</b>tempo médio</div><div><b>${tr.streak}</b>sequência</div>` : '';
+  $('score').innerHTML = r + (b !== undefined ? `<div><b>${b}/10</b>recorde</div>` : '');
+}
+function nextRound() {
+  if (tr.n >= 10) {
+    if (S.best[lvl] === undefined || tr.hit > S.best[lvl]) S.best[lvl] = tr.hit;
+    tr.cur = null; $('trStart').textContent = 'Jogar de novo'; $('trAgain').disabled = true; ansRender(); scoreRender(); arena(); save(); return;
+  }
+  const opts = POS[lvl], [pan] = opts[Math.floor(Math.random() * opts.length)];
+  tr.cur = {pan, vol: 0.35 + Math.random() * 0.65, t: performance.now() + 1100};
+  arena(); ansRender(); steps(pan, tr.cur.vol); $('trAgain').disabled = false;
+}
+$('trStart').onclick = () => { tr = {n: 0, hit: 0, streak: 0, ms: 0, cur: null}; $('trStart').textContent = 'Recomeçar'; scoreRender(); nextRound(); };
+$('trAgain').onclick = () => { if (tr?.cur) steps(tr.cur.pan, tr.cur.vol); };
+$('ans').onclick = e => {
+  const b = e.target.closest('[data-a]'); if (!b || !tr?.cur) return;
+  const ok = +b.dataset.a === tr.cur.pan; tr.n++; tr.ms += Math.max(0, performance.now() - tr.cur.t);
+  if (ok) { tr.hit++; tr.streak++; } else tr.streak = 0;
+  b.classList.add(ok ? 'ok' : 'no');
+  if (!ok) $('ans').querySelector(`[data-a="${tr.cur.pan}"]`)?.classList.add('ok');
+  const done = tr.cur; tr.cur = null; arena(done.pan, ok ? 'ok' : 'no'); scoreRender();
+  $('ans').querySelectorAll('button').forEach(x => x.disabled = true);
+  setTimeout(() => { if (tr && !tr.cur) nextRound(); }, 950);
+};
+$('lvl').onclick = e => { const b = e.target.closest('[data-l]'); if (!b) return; lvl = +b.dataset.l; $('lvl').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); tr = null; $('trStart').textContent = 'Começar rodada'; arena(); ansRender(); scoreRender(); };
+
+/* ---------- dispositivo de saída ---------- */
+const AUDIO_PS = "$ErrorActionPreference = 'Stop'\n$cs = @\"\nusing System;\nusing System.Text;\nusing System.Runtime.InteropServices;\n[StructLayout(LayoutKind.Sequential)] public struct KqPropKey { public Guid fmtid; public int pid; }\n[StructLayout(LayoutKind.Explicit, Size = 24)] public struct KqPropVariant { [FieldOffset(0)] public ushort vt; [FieldOffset(8)] public IntPtr p; }\n[ComImport, Guid(\"886d8eeb-8cf2-4446-8d02-cdba1dbdcf99\"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]\npublic interface IKqPropertyStore { [PreserveSig] int GetCount(out int c); [PreserveSig] int GetAt(int i, out KqPropKey k); [PreserveSig] int GetValue(ref KqPropKey k, out KqPropVariant v); }\n[ComImport, Guid(\"D666063F-1587-4E43-81F1-B948E807363F\"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]\npublic interface IKqDevice { [PreserveSig] int Activate(ref Guid iid, int ctx, IntPtr p, out IntPtr o); [PreserveSig] int OpenPropertyStore(int access, out IKqPropertyStore s); [PreserveSig] int GetId([MarshalAs(UnmanagedType.LPWStr)] out string id); }\n[ComImport, Guid(\"A95664D2-9614-4F35-A746-DE8DB63617E6\"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]\npublic interface IKqEnumerator { [PreserveSig] int EnumAudioEndpoints(int flow, int mask, out IntPtr c); [PreserveSig] int GetDefaultAudioEndpoint(int flow, int role, out IKqDevice d); }\n[ComImport, Guid(\"BCDE0395-E52F-467C-8E3D-C4579291692E\")] public class KqEnumeratorCom {}\npublic static class KoteqAudio {\n  [DllImport(\"ole32.dll\")] static extern int PropVariantClear(ref KqPropVariant v);\n  static string B(string s) { return Convert.ToBase64String(Encoding.UTF8.GetBytes(s == null ? \"\" : s)); }\n  public static string Default() {\n    IKqEnumerator e = (IKqEnumerator)new KqEnumeratorCom();\n    IKqDevice d;\n    if (e.GetDefaultAudioEndpoint(0, 0, out d) != 0 || d == null) { Marshal.ReleaseComObject(e); return \"NONE\"; }\n    string id;\n    d.GetId(out id);\n    string name = \"\";\n    IKqPropertyStore s;\n    if (d.OpenPropertyStore(0, out s) == 0 && s != null) {\n      KqPropKey k = new KqPropKey();\n      k.fmtid = new Guid(\"a45c254e-df1c-4efd-8020-67d146a850e0\");\n      k.pid = 14;\n      KqPropVariant v;\n      if (s.GetValue(ref k, out v) == 0) { if (v.vt == 31) { name = Marshal.PtrToStringUni(v.p); } PropVariantClear(ref v); }\n      Marshal.ReleaseComObject(s);\n    }\n    Marshal.ReleaseComObject(d);\n    Marshal.ReleaseComObject(e);\n    return B(id) + \"|\" + B(name);\n  }\n}\n\"@\nAdd-Type -TypeDefinition $cs -Language CSharp\n$parent = [int]'__PPID__'\n$last = ''\nwhile ($true) {\n  if ($parent -gt 0 -and -not (Get-Process -Id $parent -ErrorAction SilentlyContinue)) { break }\n  try { $cur = [KoteqAudio]::Default() } catch { $cur = 'ERR' }\n  if ($cur -ne $last) { [Console]::Out.WriteLine($cur); [Console]::Out.Flush(); $last = $cur }\n  Start-Sleep -Milliseconds 1500\n}\n";
+const PLANO = BUILT[0].bands;
+let audio = {state: 'off', name: ''}, lastAudioId = '', watchProc = null, watchTries = 0;
+const guidOf = id => (String(id).match(/\{[0-9a-f-]{36}\}$/i) || [String(id)])[0].toLowerCase();
+const isPhones = n => /fone|headphone|headset|thresher|razer|bluetooth|airpods|buds|usb/i.test(n || '');
+const ICON_PH = '<svg viewBox="0 0 24 24"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="5" height="7" rx="2"/><rect x="16" y="14" width="5" height="7" rx="2"/></svg>';
+const ICON_SP = '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>';
+function devView(d) {
+  if (d.mode && d.mode !== 'last') { const p = byId(d.mode); return {bands: p ? p.bands : PLANO, focus: false, preset: p ? p.id : 'plano'}; }
+  return d.snap || {bands: PLANO, focus: false, preset: 'plano'};
+}
+function snapCur() { if (S.curDev && S.devs[S.curDev]) S.devs[S.curDev].snap = {bands: clone(S.bands), focus: S.focus, preset: S.preset}; }
+function onDevice(id, name) {
+  const g = guidOf(id), first = !S.curDev;
+  audio = {state: 'ok', name};
+  if (!S.devs[g]) S.devs[g] = {name, mode: 'last', snap: first ? {bands: clone(S.bands), focus: S.focus, preset: S.preset} : null};
+  S.devs[g].name = name;
+  if (S.curDev === g) { devRender(); return; }
+  snapCur(); S.curDev = g;
+  if (!first) {
+    const v = devView(S.devs[g]);
+    S.bands = clone(v.bands); S.focus = !!v.focus; S.preset = v.preset ?? null; S.sel = 0; undoS.length = 0; redoS.length = 0;
+    if (notifOn && desk?.notification) desk.notification.show({body: `${name}: ${byId(S.preset)?.name || 'Personalizado'}`}).catch(() => {});
+  }
+  render(); tray();
+}
+function devRender() {
+  const d = S.devs[S.curDev], ok = audio.state === 'ok' && d;
+  const nd = $('nowDev'); nd.hidden = !ok;
+  if (ok) { nd.innerHTML = (isPhones(d.name) ? ICON_PH : ICON_SP) + '<span></span>'; nd.querySelector('span').textContent = d.name; }
+  $('devIc').innerHTML = ok && !isPhones(d.name) ? ICON_SP : ICON_PH;
+  const sub = {off: 'Aparece com o Kotequalizzer aberto como app no PC.', starting: 'Perguntando ao Windows qual é a saída de som.', none: 'O Windows está sem saída de som ativa.', error: 'Não deu para ler a saída de som do Windows agora.'};
+  $('devName').textContent = ok ? d.name : 'Saída de som';
+  $('devSub').textContent = ok ? 'Saída de som em uso no Windows' : (sub[audio.state] || sub.off);
+  const opts = '<option value="last">Lembrar o último preset</option>' + all().map(p => `<option value="${esc(p.id)}">Sempre ${esc(p.name)}</option>`).join('');
+  $('devList').innerHTML = Object.entries(S.devs).map(([g, x]) => {
+    const cur = g === S.curDev, v = cur ? {preset: S.preset} : devView(x);
+    return `<div class="gr" data-g="${esc(g)}"><span class="ic2">${isPhones(x.name) ? ICON_PH : ICON_SP}</span><div class="t">${esc(x.name || 'Dispositivo')}${cur ? ' <b class="tag">Em uso</b>' : ''}<small>${cur ? 'Agora' : 'Ao voltar'}: ${esc(byId(v.preset)?.name || 'Personalizado')}</small></div><select data-dev aria-label="Preset para ${esc(x.name)}">${opts}</select>${cur ? '' : '<button class="x" data-forget>Esquecer</button>'}</div>`;
+  }).join('');
+  $('devList').querySelectorAll('[data-g]').forEach(r => { const x = S.devs[r.dataset.g]; r.querySelector('select').value = x.mode || 'last'; });
+  $('devSplit').checked = S.devSplit;
+}
+$('devList').addEventListener('change', e => {
+  const r = e.target.closest('[data-g]'); if (!r || !e.target.matches('[data-dev]')) return;
+  const g = r.dataset.g, m = e.target.value; S.devs[g].mode = m;
+  if (g === S.curDev && m !== 'last') { applyPreset(m); S.focus = false; }
+  render();
+});
+$('devList').addEventListener('click', e => { const r = e.target.closest('[data-g]'); if (r && e.target.closest('[data-forget]')) { delete S.devs[r.dataset.g]; render(); } });
+$('devSplit').onchange = e => { S.devSplit = e.target.checked; render(false); };
+$('devCfg').onclick = () => { if (apoDir) openConfigurator(); else location.hash = '#conexao'; };
+function audioLine(line) {
+  if (line === 'NONE') { audio = {state: 'none', name: ''}; devRender(); return; }
+  if (!line.includes('|')) return;
+  const dec = x => new TextDecoder().decode(Uint8Array.from(atob(x), ch => ch.charCodeAt(0)));
+  try { const [a, b] = line.split('|'); onDevice(dec(a), dec(b)); } catch {}
+}
+function startWatchDesk() {
+  if (watchProc || !desk?.childProcess || desk.local) return;
+  audio = {state: 'starting', name: ''}; devRender();
+  const p = desk.childProcess.spawn('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', encPS(AUDIO_PS.replace('__PPID__', '0'))]);
+  watchProc = p; let buf = '', done = false;
+  p.stdout.on('data', c => { buf += c; let i; while ((i = buf.indexOf('\n')) >= 0) { audioLine(buf.slice(0, i).trim()); buf = buf.slice(i + 1); } });
+  const fail = () => { if (done) return; done = true; watchProc = null; audio = {state: 'error', name: ''}; devRender(); if (++watchTries < 5) setTimeout(startWatchDesk, 15000); };
+  p.on('exit', fail); p.on('error', fail);
+}
+async function pollAudio() {
+  try {
+    const a = await api('/api/audio');
+    if (a.state === 'ok') { if (a.id !== lastAudioId) { lastAudioId = a.id; onDevice(a.id, a.name); } else if (audio.state !== 'ok') { audio = {state: 'ok', name: a.name}; devRender(); } }
+    else if (audio.state !== a.state) { audio = {state: a.state, name: ''}; devRender(); }
+  } catch {}
+}
+
+/* ---------- persistência ---------- */
+const STATE_DIR = '~/AppData/Roaming/EqualizadorHeadset', STATE = STATE_DIR + '/estado.json';
+let tSave = 0;
+function save() {
+  clearTimeout(tSave);
+  snapCur();
+  tSave = setTimeout(async () => {
+    const js = JSON.stringify({...S, sel:0});
+    try { localStorage.setItem('eqh', js); } catch {}
+    if (status === 'on') {
+      try { await desk.fs.writeFile(apoDir + '\\' + FILE, cfgText(), 'utf8'); }
+      catch (e) { status = 'nowrite'; lastErr = e.message; conn(); }
+    }
+    if (desk?.fs && fsReady) desk.fs.writeFile(STATE, js, 'utf8').catch(() => {});
+  }, 120);
+}
+const merge = j => {
+  S = {...S, ...j}; if (!Array.isArray(S.rules)) S.rules = []; if (!Array.isArray(S.custom)) S.custom = []; if (typeof S.lim !== 'number') S.lim = 0;
+  S.cs = {lr:0.5, voice:0.6, music:true, persp:true, mute:false, ...(S.cs || {})}; S.chk = S.chk || {}; S.best = S.best || {};
+  if (typeof S.focusDb !== 'number') S.focusDb = 4; S.focus = !!S.focus;
+  if (!S.devs || typeof S.devs !== 'object') S.devs = {}; if (typeof S.devSplit !== 'boolean') S.devSplit = true; if (S.curDev && !S.devs[S.curDev]) S.curDev = null;
+};
+function loadLocal() { try { const j = localStorage.getItem('eqh'); if (j) merge(JSON.parse(j)); } catch {} }
+
+/* ---------- conexão com Equalizer APO ---------- */
+function encPS(script) { let bin = ''; for (let i = 0; i < script.length; i++) { const c = script.charCodeAt(i); bin += String.fromCharCode(c & 255, c >> 8); } return btoa(bin); }
+function ps(script) { return desk.childProcess.exec(`powershell -NoProfile -ExecutionPolicy Bypass -EncodedCommand ${encPS(script)}`, {timeout: 120000}); }
+async function findApo() {
+  if (desk.local) return (await api('/api/apo')).dir || null;
+  try {
+    const r = await desk.childProcess.exec('reg query "HKLM\\SOFTWARE\\EqualizerAPO" /v InstallPath', {timeout: 8000});
+    const m = r.stdout.match(/InstallPath\s+REG_SZ\s+(.+)/);
+    if (m && await desk.fs.exists(m[1].trim() + '\\config\\config.txt')) return m[1].trim() + '\\config';
+  } catch {}
+  for (const d of ['C:\\Program Files\\EqualizerAPO\\config', 'C:\\Program Files (x86)\\EqualizerAPO\\config'])
+    if (await desk.fs.exists(d + '\\config.txt').catch(() => false)) return d;
+  return null;
+}
+async function connect() {
+  status = 'busy'; conn();
+  try {
+    try { merge(JSON.parse(await desk.fs.readFile(STATE, 'utf8'))); } catch {}
+    await desk.fs.mkdir(STATE_DIR, {recursive: true}).catch(() => {});
+    fsReady = true;
+    startWatchDesk();
+    apoDir = await findApo();
+    if (!apoDir) { status = 'missing'; render(); return; }
+    const cfg = await desk.fs.readFile(apoDir + '\\config.txt', 'utf8');
+    status = /^\s*Include:\s*headset-eq\.txt\s*$/mi.test(cfg) ? 'on' : 'activate';
+  } catch (e) { status = 'err'; lastErr = e.message; }
+  render(); tray(); poll();
+}
+async function activate() {
+  status = 'busy'; conn();
+  try {
+    const c = apoDir + '\\config.txt', bk = apoDir + '\\' + BACK;
+    if (!(await desk.fs.exists(bk))) await desk.fs.copyFile(c, bk);
+    await desk.fs.writeFile(apoDir + '\\' + FILE, cfgText(), 'utf8');
+    await desk.fs.writeFile(c, '# Controlado pelo app Kotequalizzer.\r\n# O config anterior foi salvo em ' + BACK + '\r\nInclude: ' + FILE + '\r\n', 'utf8');
+    status = 'on';
+  } catch (e) { status = 'nowrite'; lastErr = e.message; }
+  render(); poll();
+}
+async function restore() {
+  try { await desk.fs.copyFile(apoDir + '\\' + BACK, apoDir + '\\config.txt'); status = 'activate'; } catch (e) { lastErr = e.message; status = 'err'; }
+  render();
+}
+async function grantWrite() {
+  if (desk.local) { try { await api('/api/grant', {}); await connect(); if (status === 'activate') await activate(); } catch (e) { lastErr = e.message; status = 'nowrite'; render(); } return; }
+  try { await ps(`Start-Process icacls -ArgumentList '"${apoDir}" /grant *S-1-5-32-545:(OI)(CI)M' -Verb RunAs -Wait`); await connect(); if (status === 'activate') await activate(); }
+  catch (e) { lastErr = e.message; status = 'nowrite'; render(); }
+}
+async function openConfigurator() {
+  if (desk.local) { try { await api('/api/configurator', {}); } catch (e) { lastErr = e.message; conn(); } return; }
+  try { await ps(`Start-Process -FilePath '${apoDir.replace(/\\config$/i, '')}\\Configurator.exe' -Verb RunAs`); } catch (e) { lastErr = e.message; conn(); }
+}
+let instMsg = '', instPct = 0;
+async function installApoFlow() {
+  lastErr = ''; status = 'installing'; instMsg = 'Começando o download…'; instPct = 0; conn();
+  try { await api('/api/apo/install', {}); } catch (e) { status = 'missing'; lastErr = e.message; conn(); return; }
+  const tick = async () => {
+    let s; try { s = await api('/api/apo/progress'); } catch (e) { setTimeout(tick, 1000); return; }
+    if (s.phase === 'downloading') { instPct = s.total > 0 ? Math.round(s.got / s.total * 100) : 10; instMsg = s.total > 0 ? `Baixando o Equalizer APO do site oficial (${instPct}%).` : `Baixando o Equalizer APO do site oficial (${br(s.got / 1e6)} MB).`; }
+    else if (s.phase === 'installing') { instPct = 100; instMsg = 'Instalando. Clique em Sim no aviso de administrador do Windows.'; }
+    else if (s.phase === 'done') { status = 'installed'; conn(); openConfigurator(); return; }
+    else if (s.phase === 'error') { status = 'missing'; lastErr = s.error || 'A instalação falhou.'; conn(); return; }
+    conn(); setTimeout(tick, 600);
+  };
+  tick();
+}
+function conn() {
+  const M = {
+    preview: ['', 'Modo prévia', ''],
+    perm: ['warn', 'Desconectado', '<button class="pri" data-a="connect">Conectar ao Equalizer APO</button>'],
+    busy: ['', 'Conectando', '<p>Procurando o Equalizer APO no PC.</p>'],
+    missing: ['warn', 'Falta o Equalizer APO', LOCAL ? '<p>O Kotequalizzer usa o Equalizer APO, gratuito, para mudar o som do Windows. Este botão baixa do site oficial e instala. O Windows vai pedir permissão de administrador.</p><div class="btns"><button class="pri" data-a="install">Instalar o Equalizer APO</button><button data-a="connect">Tentar de novo</button></div>' : '<p>Instale o Equalizer APO, reinicie o PC e tente de novo.</p><button class="pri" data-a="connect">Tentar de novo</button>'],
+    installing: ['', 'Instalando o motor de som', `<p>${esc(instMsg)}</p><div class="pbar"><i style="width:${instPct}%"></i></div>`],
+    installed: ['warn', 'Falta reiniciar o PC', '<p>Equalizer APO instalado. Na janela do Configurator, marque o seu headset e clique em OK. Depois reinicie o PC e abra o Kotequalizzer de novo.</p><div class="btns"><button data-a="cfgtor">Abrir o Configurator de novo</button><button class="pri" data-a="connect">Já reiniciei, conectar</button></div>'],
+    activate: ['warn', 'Pronto para ativar', `<p>Equalizer APO em <code>${esc(apoDir || '')}</code>. Seu <code>config.txt</code> vira <code>${BACK}</code> e passa a carregar o Kotequalizzer.</p><div class="btns"><button class="pri" data-a="activate">Fazer backup e ativar</button><button data-a="cfgtor">Abrir Configurator</button></div>`],
+    on: ['on', 'Aplicando no Windows', '<p>Cada mudança vale na hora. Se o som não muda, confira no Configurator se o headset está marcado e reinicie o PC.</p><div class="btns"><button data-a="cfgtor">Abrir Configurator</button><button data-a="restore">Voltar ao config antigo</button></div>'],
+    nowrite: ['warn', 'Sem permissão de escrita', `<p>O Windows bloqueou a escrita em <code>${esc(apoDir || '')}</code>. Este botão libera a escrita nessa pasta para usuários do PC; o Windows pede confirmação de administrador.</p><div class="btns"><button class="pri" data-a="grant">Liberar escrita na pasta do APO</button><button data-a="connect">Tentar de novo</button></div>`],
+    err: ['warn', 'Erro na conexão', '<button data-a="connect">Tentar de novo</button>']
+  };
+  const [cls, label, html] = M[status] || M.preview;
+  $('st').className = 'st ' + cls; $('stT').textContent = label;
+  $('connB').innerHTML = html; $('connM').textContent = lastErr && /nowrite|err|missing/.test(status) ? lastErr : '';
+  $('cdot').hidden = status === 'on' || status === 'busy' || status === 'installing';
+  const cur = {preview: 0, perm: 2, busy: 2, missing: 1, installing: 1, installed: 1, activate: 2, nowrite: 2, err: 2, on: 3}[status] ?? 0;
+  const host = document.querySelectorAll('#steps > .gr .t')[cur === 1 ? 1 : 2];
+  if (host && $('connB').parentElement !== host) host.append($('connB'), $('connM'));
+  document.querySelectorAll('#steps > .gr').forEach((li, i) => { li.classList.toggle('done', i < cur); li.classList.toggle('now2', i === cur); li.querySelector('.sn').textContent = i < cur ? '✓' : i + 1; });
+}
+$('connB').addEventListener('click', e => { const a = e.target.closest('[data-a]')?.dataset.a; lastErr = ''; ({connect, activate, restore, grant: grantWrite, cfgtor: openConfigurator, install: installApoFlow})[a]?.(); });
+
+/* ---------- atalhos, avisos, bandeja ---------- */
+async function regKeys() {
+  await desk.globalShortcut.unregisterAll().catch(() => {});
+  for (let i = 0; i < 9; i++) await desk.globalShortcut.register(`Alt+Shift+${i+1}`, () => { const p = all()[i]; if (p) applyPreset(p.id, 'Preset'); }).catch(() => {});
+  await desk.globalShortcut.register('Alt+Shift+F', () => toggleFocus(true)).catch(() => {});
+  await desk.globalShortcut.register('Alt+Shift+0', () => { S.byp = !S.byp; render(false); tray(); if (notifOn) desk.notification.show({body: S.byp ? 'Equalizador desligado' : 'Equalizador ligado'}).catch(() => {}); }).catch(() => {});
+  keysOn = true;
+}
+let trayIcon = '';
+function tray() {
+  if (!trayOn) return;
+  desk.tray.set({icon: trayIcon, iconIsTemplate: false, toolTip: S.byp ? 'Equalizador desligado' : 'Preset: ' + (byId(S.preset)?.name || 'Personalizado'),
+    menu: [...all().map(p => ({label: p.name, type: 'radio', checked: p.id === S.preset, click: () => applyPreset(p.id)})), {type: 'separator'},
+      {label: 'Foco em passos', type: 'checkbox', checked: S.focus, click: () => toggleFocus()},
+      {label: 'Desligar equalizador', type: 'checkbox', checked: S.byp, click: () => { S.byp = !S.byp; render(false); tray(); }}]}).catch(() => {});
+}
+$('keysB').onclick = async () => {
+  if (desk?.local) { $('keysM').textContent = 'Atalhos globais e bandeja existem só na versão dentro do app Claude.'; return; }
+  if (!desk?.globalShortcut) { $('keysM').textContent = 'Os atalhos funcionam no app de desktop.'; return; }
+  try {
+    const st = await desk.permissions.request(['shortcuts', 'notifications', 'menu-bar']);
+    if (st.shortcuts === 'granted') await regKeys();
+    notifOn = st.notifications === 'granted'; trayOn = st['menu-bar'] === 'granted'; tray();
+    $('keysM').textContent = keysOn ? 'Atalhos ativos.' : 'O Windows não permitiu os atalhos.';
+  } catch (e) { $('keysM').textContent = e.message; }
+};
+
+/* ---------- ícone ---------- */
+function icon(size) {
+  const c = document.createElement('canvas'); c.width = c.height = size; const x = c.getContext('2d'), u = size / 256;
+  const bg = x.createLinearGradient(0, 0, 0, size); bg.addColorStop(0, '#1c1c1f'); bg.addColorStop(1, '#000');
+  x.fillStyle = bg; x.beginPath(); x.roundRect(0, 0, size, size, 58 * u); x.fill();
+  const g = x.createLinearGradient(36 * u, 0, 220 * u, 0); g.addColorStop(0, '#ff9f0a'); g.addColorStop(.33, '#ff375f'); g.addColorStop(.67, '#5e5ce6'); g.addColorStop(1, '#64d2ff');
+  x.strokeStyle = g; x.lineWidth = 18 * u; x.lineCap = 'round'; x.lineJoin = 'round'; x.beginPath();
+  for (let i = 0; i <= 60; i++) { const t = i / 60, X = (40 + t * 176) * u, Y = (138 - Math.sin(t * Math.PI * 1.6 + .3) * 46 * (1 - t * .35)) * u; i ? x.lineTo(X, Y) : x.moveTo(X, Y); }
+  x.stroke();
+  return c.toDataURL('image/png');
+}
+
+/* ---------- início ---------- */
+const logo = icon(128); $('logo').src = logo;
+{ const fav = document.createElement('link'); fav.rel = 'icon'; fav.href = logo; document.head.append(fav); }
+loadLocal();
+route();
+render();
+arena(); ansRender(); scoreRender();
+(async () => {
+  if (LOCAL) {
+    desk = localDesk; status = 'perm'; conn();
+    const s1 = document.querySelector('#steps [data-s=app]');
+    s1.querySelector('h3').textContent = 'Abrir o Kotequalizzer'; s1.querySelector('p').textContent = 'Você já está nele. Para abrir de novo, dê dois cliques no Kotequalizzer.exe.';
+    const s2 = document.querySelector('#steps [data-s=apo] p'); s2.textContent = 'O motor de som gratuito que aplica a sua curva no Windows.';
+    $('keysB').closest('.grp').parentElement.hidden = true;
+    const ping = () => api('/api/ping', {}).catch(() => {});
+    ping(); setInterval(ping, 20000);
+    pollAudio(); setInterval(pollAudio, 2000);
+    await connect();
+    if (status === 'missing' && !location.hash) location.hash = '#conexao';
+    return;
+  }
+  desk = await window.claude?.use?.('desktop');
+  if (!desk?.fs) {
+    const st = await desk?.install?.state?.().catch(() => 'unavailable');
+    if (st === 'available' || (st === 'installed' && desk.install.open)) {
+      $('inst').style.display = 'flex'; $('instB').textContent = st === 'installed' ? 'Abrir o app' : 'Instalar como app';
+      $('instB').onclick = () => desk.install[st === 'installed' ? 'open' : 'request']().catch(() => {});
+    }
+    return;
+  }
+  desk.app?.dock?.setIcon(icon(256)).catch(() => {});
+  trayIcon = icon(32);
+  desk.window.setOptions({width: 1240, height: 840, minWidth: 420, minHeight: 560}).catch(() => {});
+  status = 'perm'; conn();
+  const st = await desk.permissions.state().catch(() => ({}));
+  if (st['full-access'] === 'granted') await connect();
+  if (st.shortcuts === 'granted') await regKeys();
+  notifOn = st.notifications === 'granted';
+  if (st['menu-bar'] === 'granted') { trayOn = true; tray(); }
+})();
+window.claude?.hot?.snapshot?.(() => ({S}));
+window.claude?.hot?.ready?.(d => { if (d?.S?.bands) { S = d.S; render(); } });
+}
+</script>
+</body>
+</html>
